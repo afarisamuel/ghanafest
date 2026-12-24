@@ -1,0 +1,89 @@
+{% extends 'festival/base.html' %}
+
+{% block title %}Pass Confirmed — {{ order.order_code }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="digital-pass">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+        <div>
+          <span class="pill {% if order.payment_status == 'paid' %}pill-emerald{% elif order.payment_status == 'cancelled' %}pill-terracotta{% endif %}">
+            {{ order.get_payment_status_display() }}
+          </span>
+          <h1 style="font-family: var(--font-display); font-size: 2.2rem; margin: 0.65rem 0 0;">You're Going to GhanaFest '26!</h1>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Pass Code</div>
+          <div style="font-family: monospace; font-size: 1.3rem; font-weight: 700; color: var(--gold-bright);">{{ order.order_code }}</div>
+        </div>
+      </div>
+
+      <div class="kente-strip" style="border-radius: 999px; margin-bottom: 1.6rem;"></div>
+
+      <div class="grid-2" style="gap: 1.2rem; margin-bottom: 1.8rem;">
+        <div>
+          <div style="font-size: 0.82rem; color: var(--text-muted);">Pass Holder</div>
+          <div style="font-weight: 600; font-size: 1.05rem;">{{ order.full_name }}</div>
+          <div style="font-size: 0.88rem; color: var(--text-muted);">{{ order.email }}</div>
+        </div>
+        <div>
+          <div style="font-size: 0.82rem; color: var(--text-muted);">Pass Tier &amp; Quantity</div>
+          <div style="font-weight: 600; font-size: 1.05rem;">{{ order.ticket_tier.name }} × {{ order.quantity }}</div>
+          <div style="font-size: 0.95rem; color: var(--gold-bright); font-weight: 700;">Total Paid: {{ order.total_amount|currency }}</div>
+        </div>
+      </div>
+
+      {% if resent %}
+        <div class="pill pill-emerald" style="margin-bottom: 1.1rem;">Receipt &amp; QR pass codes resent to {{ order.email }}.</div>
+      {% endif %}
+
+      <div style="margin-bottom: 1.8rem;">
+        <h2 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0 0 1rem;">Your Scannable Gate Passes ({{ passes|length }})</h2>
+        <div class="grid-2" style="gap: 1rem;">
+          {% for p in passes %}
+          <div style="padding: 1rem; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); display:flex; align-items:center; gap:1rem;">
+            <div style="width: 92px; height: 92px; background: #ffffff; padding: 6px; border-radius: 8px; flex-shrink:0;">
+              {{ p.qr_svg|safe }}
+            </div>
+            <div>
+              <div style="font-family: monospace; font-weight: 700; font-size: 0.92rem;">{{ p.pass_code }}</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">{{ order.ticket_tier.name }}</div>
+              <span class="pill {% if p.status == 'valid' %}pill-emerald{% elif p.status == 'used' %}pill{% else %}pill-terracotta{% endif %}" style="margin-top: 0.45rem;">
+                {{ p.get_status_display() }}
+              </span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+        <div style="font-size: 0.88rem; color: var(--text-muted);">
+          Venue: {{ site.venue_name }} • {{ site.festival_dates }}
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <form method="post" action="{{ url('festival:ticket_resend', order_code=order.order_code) }}">
+            {{ csrf_input }}
+            <button type="submit" class="btn btn-outline btn-sm">Resend Email</button>
+          </form>
+          <a href="{{ url('festival:store') }}" class="btn btn-primary btn-sm">Browse Festival Merch</a>
+          <a href="{{ url('festival:home') }}" class="btn btn-outline btn-sm">Back to Home</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% if site.google_analytics_id and order.payment_status == 'paid' %}
+<script>
+  if (typeof gtag === 'function') {
+    gtag('event', 'purchase', {
+      transaction_id: '{{ order.order_code }}',
+      value: {{ order.total_amount }},
+      currency: 'CAD'
+    });
+  }
+</script>
+{% endif %}
+{% endblock %}

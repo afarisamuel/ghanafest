@@ -1,0 +1,63 @@
+{% extends 'festival/base.html' %}
+
+{% block title %}Explore Africa — GhanaFest Saskatchewan{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Heritage &amp; History</span>
+    <h1>Explore Africa.</h1>
+    <p>
+      GhanaFest begins with Ghana and opens a window onto the wider African continent. From Atlantic coastal towns to the Ethiopian highlands, these places tell stories of faith, trade, architecture, and remembrance.
+    </p>
+  </div>
+</section>
+
+<div class="info-strip">
+  <div class="container info-strip-grid">
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Curated Profiles</strong> — Country, history &amp; verified sources</span>
+    </div>
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Accessible Media</strong> — Descriptive alt text &amp; photo credits</span>
+    </div>
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Growing Archive</strong> — Expandable from the Admin panel</span>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">Illustrated Profiles</span>
+        <h2>Historic Places Across the Continent</h2>
+      </div>
+      <a href="{{ url('festival:festival_program') }}" class="btn btn-outline btn-sm">See Festival 2027 →</a>
+    </div>
+
+    <div class="grid-2">
+      {% for profile in sites %}
+      <article class="heritage-card" data-reveal>
+        <div class="heritage-card-media">
+          <span class="pill pill-emerald heritage-country-badge">{{ profile.country }}</span>
+          <img src="{{ profile.image_url }}" alt="{{ profile.alt_text }}">
+        </div>
+        <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
+          <h2 style="font-family: var(--font-display); font-size: 1.55rem; margin: 0 0 0.5rem;">{{ profile.name }}</h2>
+          <p style="color: var(--text-muted); margin: 0 0 1.25rem; flex:1;">{{ profile.summary }}</p>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--border);">
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Credit: {{ profile.photo_credit }}</span>
+            <a href="{{ url('festival:heritage_detail', slug=profile.slug) }}" class="btn btn-primary btn-sm">Read Profile →</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

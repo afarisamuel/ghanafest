@@ -1,0 +1,146 @@
+{% extends 'festival/base.html' %}
+
+{% block title %}Buy Tickets — GhanaFest Saskatchewan{% endblock %}
+{% block meta_description %}{{ site.tickets_banner_subtitle }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">{{ site.tickets_banner_eyebrow }}</span>
+    <h1>{{ site.tickets_banner_title }}</h1>
+    <p>{{ site.tickets_banner_subtitle }}</p>
+  </div>
+</section>
+
+<div class="info-strip">
+  <div class="container info-strip-grid">
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Instant QR Pass</strong> — Unique pass code generated per order</span>
+    </div>
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>CAD Pricing</strong> — Transparent totals before Stripe payment</span>
+    </div>
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Accessible Entry</strong> — Step-free gates &amp; support on site</span>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container tickets-layout">
+    <div style="display: grid; gap: 1.25rem;">
+      <div>
+        <span class="eyebrow">Step 1 • Select Admission</span>
+        <h2 style="font-family: var(--font-display); font-size: 2rem; margin: 0.6rem 0 0.3rem;">Choose Your Festival Pass</h2>
+        <p style="color: var(--text-muted); margin: 0;">Click any tier card below to select it in your checkout summary.</p>
+      </div>
+
+      {% for tier in tiers %}
+      <div
+        class="tier-card {% if tier.slug == selected_slug %}selected{% endif %}"
+        data-tier-card
+        data-tier-slug="{{ tier.slug }}"
+      >
+        <div class="tier-header">
+          <div>
+            {% if tier.badge %}
+              <span class="pill {% if tier.is_featured %}pill-emerald{% endif %}" style="margin-bottom: 0.55rem;">{{ tier.badge }}</span>
+            {% endif %}
+            <h3 style="font-family: var(--font-display); font-size: 1.6rem; margin: 0;">{{ tier.name }}</h3>
+            <div style="color: var(--text-muted); font-size: 0.92rem; margin-top: 0.25rem;">{{ tier.subtitle }}</div>
+          </div>
+          <div style="text-align: right;">
+            <div class="tier-price" style="color: var(--bg-green);">{{ tier.price|currency }}</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">{{ tier.remaining_qty }} remaining</div>
+          </div>
+        </div>
+        <p style="margin: 0.9rem 0 0; color: var(--text-muted); font-size: 0.94rem;">{{ tier.description }}</p>
+        <ul class="tier-perks">
+          {% for perk in tier.perks_list %}
+            <li>{{ perk }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+
+    <aside class="panel-box">
+      <span class="pill" style="margin-bottom: 0.6rem;">Step 2 • Guest Details</span>
+      <h2 style="font-family: var(--font-display); font-size: 1.65rem; margin: 0 0 1.25rem;">{{ site.tickets_checkout_title }}</h2>
+
+      {% if error_message %}
+        <div class="alert-error">{{ error_message }}</div>
+      {% endif %}
+
+      <form method="post" action="{{ url('festival:tickets') }}" class="form-grid">
+        {{ csrf_input }}
+        <div class="field">
+          <label for="ticket-tier-select">Pass Tier</label>
+          <select name="tier_slug" id="ticket-tier-select" required>
+            {% for tier in tiers %}
+            <option
+              value="{{ tier.slug }}"
+              data-price="{{ tier.price }}"
+              data-name="{{ tier.name }}"
+              {% if tier.slug == selected_slug %}selected{% endif %}
+            >
+              {{ tier.name }} — {{ tier.price|currency }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="ticket-qty-input">Quantity (Max 10 per order)</label>
+          <div style="display:flex; align-items:center; gap:0.65rem;">
+            <button type="button" class="qty-btn" id="ticket-qty-dec" aria-label="Decrease quantity">-</button>
+            <input type="number" name="quantity" id="ticket-qty-input" min="1" max="10" value="1" required style="text-align:center;">
+            <button type="button" class="qty-btn" id="ticket-qty-inc" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="full_name">Full Name</label>
+          <input type="text" name="full_name" id="full_name" placeholder="Kwame Mensah" required>
+        </div>
+
+        <div class="field">
+          <label for="email">Email Address (for QR Pass Receipt)</label>
+          <input type="email" name="email" id="email" placeholder="kwame@regina.ca" required>
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone (Optional)</label>
+          <input type="tel" name="phone" id="phone" placeholder="+1 (306) 555-0100">
+        </div>
+
+        <div style="margin-top: 0.5rem;">
+          <div class="summary-row">
+            <span>Selected Pass</span>
+            <strong id="summary-tier-name">-</strong>
+          </div>
+          <div class="summary-row">
+            <span>Quantity</span>
+            <strong id="summary-qty">1x</strong>
+          </div>
+          <div class="summary-total" style="color: var(--bg-green);">
+            <span>Total (CAD)</span>
+            <span id="summary-total">CAD $0</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 0.75rem;">
+          {% if stripe_enabled %}Proceed to Stripe Checkout{% else %}Complete Pass Reservation (Demo Mode){% endif %}
+        </button>
+
+        <div class="policy-note">
+          <strong>Ticket Policy:</strong> Each ticket generates one unique scannable QR pass code. Need accessible seating or a pass resend? <a href="{{ url('festival:contact') }}" style="text-decoration: underline;">Contact support</a>.
+        </div>
+      </form>
+    </aside>
+  </div>
+</section>
+{% endblock %}

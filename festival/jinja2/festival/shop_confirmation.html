@@ -1,0 +1,75 @@
+{% extends 'festival/base.html' %}
+
+{% block title %}Order Confirmed — {{ order.order_code }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="digital-pass">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+        <div>
+          <span class="pill {% if order.payment_status == 'paid' %}pill-emerald{% elif order.payment_status == 'cancelled' %}pill-terracotta{% endif %}">
+            {{ order.get_payment_status_display() }}
+          </span>
+          <h1 style="font-family: var(--font-display); font-size: 2.1rem; margin: 0.65rem 0 0;">Thank You, {{ order.full_name }}!</h1>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Order Code</div>
+          <div style="font-family: monospace; font-size: 1.25rem; font-weight: 700; color: var(--gold-bright);">{{ order.order_code }}</div>
+        </div>
+      </div>
+
+      <div class="kente-strip" style="border-radius: 999px; margin-bottom: 1.5rem;"></div>
+
+      <div style="margin-bottom: 1.5rem;">
+        {% for item in order.items.all() %}
+        <div class="summary-row">
+          <span>{{ item.product.name }}{% if item.size %} ({{ item.size }}){% endif %} × {{ item.quantity }}</span>
+          <strong>{{ item.line_total|currency }}</strong>
+        </div>
+        {% endfor %}
+        {% if order.subtotal_amount %}
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <strong>{{ order.subtotal_amount|currency }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Shipping ({{ order.get_fulfillment_method_display() }})</span>
+          <strong>{{ order.shipping_amount|currency }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Tax</span>
+          <strong>{{ order.tax_amount|currency }}</strong>
+        </div>
+        {% endif %}
+        <div class="summary-total">
+          <span>Total Paid</span>
+          <span>{{ order.total_amount|currency }}</span>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+        <div style="font-size: 0.88rem; color: var(--text-muted);">
+          Shipping to: {{ order.shipping_address }}, {{ order.city }}, {{ order.country }}
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+          <a href="{{ url('festival:store') }}" class="btn btn-outline btn-sm">Continue Shopping</a>
+          <a href="{{ url('festival:home') }}" class="btn btn-primary btn-sm">Back to Home</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% if site.google_analytics_id and order.payment_status == 'paid' %}
+<script>
+  if (typeof gtag === 'function') {
+    gtag('event', 'purchase', {
+      transaction_id: '{{ order.order_code }}',
+      value: {{ order.total_amount }},
+      currency: 'CAD'
+    });
+  }
+</script>
+{% endif %}
+{% endblock %}

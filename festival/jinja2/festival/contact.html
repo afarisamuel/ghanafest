@@ -1,0 +1,109 @@
+{% extends 'festival/base.html' %}
+
+{% block title %}Contact — GhanaFest Saskatchewan{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Official Support &amp; Routing</span>
+    <h1>Contact GhanaFest Saskatchewan.</h1>
+    <p>Reach the right coordinator for ticket help, store orders, media accreditation, or general festival support.</p>
+  </div>
+</section>
+
+<div class="info-strip">
+  <div class="container info-strip-grid">
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Organizer</strong> — GhanaFest Saskatchewan Event Productions Inc.</span>
+    </div>
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Email</strong> — {{ site.contact_email }}</span>
+    </div>
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Location</strong> — {{ site.venue_name }}</span>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container tickets-layout">
+    <div style="display: grid; gap: 1.15rem;">
+      <div>
+        <span class="eyebrow">Enquiry Routing</span>
+        <h2 style="font-family: var(--font-display); font-size: 2rem; margin: 0.65rem 0 0.35rem;">Select a Support Topic</h2>
+        <p style="color: var(--text-muted); margin: 0;">Click a topic below to route your message directly to the right team member.</p>
+      </div>
+
+      <div class="grid-2" style="gap: 1rem;">
+        <div class="select-card active" data-sync-select="topic" data-sync-value="tickets">
+          <span class="pill">Passes &amp; Entry</span>
+          <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin: 0.6rem 0 0.3rem;">Tickets &amp; Admission</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">QR pass resends, accessible seating requests, group bookings, and refund policy questions.</p>
+        </div>
+
+        <div class="select-card" data-sync-select="topic" data-sync-value="orders">
+          <span class="pill pill-emerald">Merchandise</span>
+          <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin: 0.6rem 0 0.3rem;">Store &amp; Orders</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Shipping updates, Regina pickup instructions, size exchanges, and damaged item support.</p>
+        </div>
+
+        <div class="select-card" data-sync-select="topic" data-sync-value="media">
+          <span class="pill pill-terracotta">Press</span>
+          <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin: 0.6rem 0 0.3rem;">Media &amp; Press</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Interview requests, press accreditation, and official GhanaFest photography guidelines.</p>
+        </div>
+
+        <div class="select-card" data-sync-select="topic" data-sync-value="general">
+          <span class="pill">Information</span>
+          <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin: 0.6rem 0 0.3rem;">General Support</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Community partnerships, schedule questions, and general festival enquiries.</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel-box">
+      <h2 style="font-family: var(--font-display); font-size: 1.6rem; margin: 0 0 1.1rem;">Send a Message</h2>
+
+      {% if submitted %}
+        <div class="pill pill-emerald" style="margin-bottom: 1rem;">Message received! Our team will follow up shortly.</div>
+      {% endif %}
+      {% if error_message %}
+        <div class="alert-error">{{ error_message }}</div>
+      {% endif %}
+
+      <form method="post" action="{{ url('festival:contact') }}" class="form-grid">
+        {{ csrf_input }}
+        <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true">
+        <div class="field">
+          <label for="topic">Enquiry Topic</label>
+          <select name="topic" id="topic" required>
+            {% for key, label in topics %}
+              <option value="{{ key }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="full_name">Full Name</label>
+          <input type="text" name="full_name" id="full_name" placeholder="Abena Osei" required>
+        </div>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input type="email" name="email" id="email" placeholder="abena@regina.ca" required>
+        </div>
+        <div class="field">
+          <label for="subject">Subject</label>
+          <input type="text" name="subject" id="subject" placeholder="How can we help?" required>
+        </div>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea name="message" id="message" rows="4" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Send Message</button>
+      </form>
+    </aside>
+  </div>
+</section>
+{% endblock %}

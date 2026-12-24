@@ -1,0 +1,76 @@
+{% extends 'festival/base.html' %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block title %}Gate Check-In — GhanaFest Saskatchewan{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Staff Only • Gate Operations</span>
+    <h1>Ticket QR Check-In &amp; Lookup.</h1>
+    <p>Scan or enter a pass code (`GF-PASS-...`), check duplicate or refunded passes, or search orders offline by name, email, or order code.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container tickets-layout">
+    <div class="card card-body">
+      <h2 style="font-family: var(--font-display); font-size: 1.55rem; margin: 0 0 1rem;">Scan / Enter Pass Code</h2>
+
+      {% if scan_result %}
+        <div class="{% if scan_result.level == 'success' %}pill pill-emerald{% elif scan_result.level == 'warning' %}pill{% else %}alert-error{% endif %}" style="margin-bottom: 1.25rem; display:block; padding: 0.9rem 1rem; border-radius: 10px;">
+          <strong>{{ scan_result.title }}</strong><br>
+          <span>{{ scan_result.detail }}</span>
+        </div>
+      {% endif %}
+
+      <form method="post" action="{{ url('festival:gate_checkin') }}" id="gate-scan-form" class="form-grid" style="margin-bottom: 1.5rem;">
+        {{ csrf_input }}
+        <div class="field">
+          <label for="pass_code">Pass Code (GF-PASS-...)</label>
+          <input type="text" name="pass_code" id="pass_code" placeholder="GF-PASS-XXXXXXXX" autofocus required>
+        </div>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary">Validate &amp; Check In Pass</button>
+          <button type="button" id="start-camera-btn" class="btn btn-outline">Start Camera QR Scanner</button>
+        </div>
+      </form>
+
+      <div id="camera-scanner-wrap" style="display:none; margin-bottom: 1.5rem;">
+        <video id="qr-video" autoplay playsinline style="width:100%; max-height:280px; border-radius:12px; background:#000; object-fit:cover;"></video>
+        <p id="qr-status" style="font-size:0.84rem; color:var(--text-muted); margin:0.45rem 0 0;">Point camera at guest QR pass...</p>
+      </div>
+
+      <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0 0 0.85rem;">Offline / Backup Order Lookup</h3>
+      <form method="get" action="{{ url('festival:gate_checkin') }}" style="display:flex; gap:0.65rem; margin-bottom: 1.25rem;">
+        <input type="search" name="q" value="{{ query }}" placeholder="Search pass code, order code, email, or guest name..." class="store-search" style="flex:1;">
+        <button type="submit" class="btn btn-outline btn-sm">Search</button>
+      </form>
+
+      <div style="display:grid; gap: 0.65rem;">
+        {% for p in passes %}
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.75rem 0.9rem; border:1px solid var(--border); border-radius:10px; background:var(--bg);">
+          <div>
+            <strong style="font-family:monospace;">{{ p.pass_code }}</strong>
+            <div style="font-size:0.84rem; color:var(--text-muted);">{{ p.order.full_name }} • {{ p.order.ticket_tier.name }} ({{ p.order.order_code }})</div>
+          </div>
+          <span class="pill {% if p.status == 'valid' %}pill-emerald{% elif p.status == 'used' %}pill{% else %}pill-terracotta{% endif %}">
+            {{ p.get_status_display() }}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="panel-box">
+      <h2 style="font-family: var(--font-display); font-size: 1.45rem; margin: 0 0 0.75rem;">Gate Rules</h2>
+      <ul class="tier-perks">
+        <li>Each QR code scans once (`Valid` → `Checked In`).</li>
+        <li>Duplicate scans are flagged with original check-in time.</li>
+        <li>Refunded or cancelled orders are automatically blocked.</li>
+        <li>Use Backup Lookup if QR camera scanning is unavailable.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+{% endblock %}

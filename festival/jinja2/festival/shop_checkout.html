@@ -1,0 +1,168 @@
+{% extends 'festival/base.html' %}
+
+{% block title %}Store Checkout — GhanaFest Saskatchewan{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1.5rem;">
+    <div>
+      <span class="eyebrow">{{ site.checkout_banner_eyebrow }}</span>
+      <h1>{{ site.checkout_banner_title }}</h1>
+      <p>{{ site.checkout_banner_subtitle }}</p>
+    </div>
+    <a href="{{ url('festival:store') }}" class="btn btn-outline">← Continue Shopping</a>
+  </div>
+</section>
+
+<div class="info-strip">
+  <div class="container info-strip-grid">
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Step 1</strong> — Review items &amp; quantities</span>
+    </div>
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Step 2</strong> — Choose Canadian Shipping or Regina Pickup</span>
+    </div>
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Step 3</strong> — Pay securely in CAD via Stripe</span>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container tickets-layout">
+    <div class="card card-body">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.25rem;">
+        <h2 style="font-family: var(--font-display); font-size: 1.55rem; margin: 0;">Your Cart ({{ cart.total_count }})</h2>
+        <a href="{{ url('festival:store') }}" style="font-size:0.88rem; text-decoration:underline; color:var(--bg-green);">Add more items</a>
+      </div>
+
+      {% if cart['items'] %}
+        <div style="display: grid; gap: 0.9rem;">
+          {% for item in cart['items'] %}
+          <div class="checkout-item-row">
+            <img src="{{ item.image_url }}" alt="{{ item.name }}">
+            <div>
+              <div style="font-weight: 700; font-size: 1.02rem;">{{ item.name }}</div>
+              {% if item.size %}
+                <div style="font-size: 0.82rem; color: var(--text-muted);">Size / Variant: {{ item.size }}</div>
+              {% endif %}
+              <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.15rem;">{{ item.unit_price|currency }} each</div>
+              <form method="post" action="{{ url('festival:cart_update') }}" class="qty-controls" style="margin-top: 0.55rem;">
+                {{ csrf_input }}
+                <input type="hidden" name="key" value="{{ item.key }}">
+                <button type="submit" name="quantity" value="{{ item.quantity - 1 }}" class="qty-btn" aria-label="Decrease quantity">-</button>
+                <span style="min-width: 20px; text-align:center; font-weight:600;">{{ item.quantity }}</span>
+                <button type="submit" name="quantity" value="{{ item.quantity + 1 }}" class="qty-btn" aria-label="Increase quantity">+</button>
+                <button type="submit" name="quantity" value="0" class="qty-btn" style="width:auto; padding:0 0.6rem; font-size:0.76rem; margin-left:0.4rem;">Remove</button>
+              </form>
+            </div>
+            <div style="font-weight: 700; font-size: 1.08rem; color: var(--bg-green);">{{ item.line_total|currency }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div style="padding: 2rem 0; text-align:center;">
+          <p style="color: var(--text-muted); margin-bottom: 1rem;">Your shopping cart is currently empty.</p>
+          <a href="{{ url('festival:store') }}" class="btn btn-primary btn-sm">Browse GhanaFest Store</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <aside class="panel-box">
+      <span class="pill" style="margin-bottom: 0.6rem;">Fulfillment &amp; Payment</span>
+      <h2 style="font-family: var(--font-display); font-size: 1.55rem; margin: 0 0 1.25rem;">Order Checkout</h2>
+
+      {% if error_message %}
+        <div class="alert-error">{{ error_message }}</div>
+      {% endif %}
+
+      <form method="post" action="{{ url('festival:shop_checkout') }}" class="form-grid">
+        {{ csrf_input }}
+        <input type="hidden" name="fulfillment_method" id="fulfillment_method" value="shipping">
+
+        <div class="field">
+          <label>Delivery or Pickup</label>
+          <div class="fulfillment-toggle">
+            <div class="fulfillment-option active" data-fulfillment-option="shipping">
+              <strong style="display:block; font-size:0.9rem;">Canadian Shipping</strong>
+              <span style="font-size:0.78rem; color:var(--text-muted);">Tracked delivery</span>
+            </div>
+            <div class="fulfillment-option" data-fulfillment-option="pickup">
+              <strong style="display:block; font-size:0.9rem;">Regina Pickup</strong>
+              <span style="font-size:0.78rem; color:var(--text-muted);">Free at Merch Booth</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="full_name">Full Name</label>
+          <input type="text" name="full_name" id="full_name" placeholder="Abena Osei" required>
+        </div>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input type="email" name="email" id="email" placeholder="abena@regina.ca" required>
+        </div>
+
+        <div id="shipping-fields-wrap" style="display: grid; gap: 1rem;">
+          <div class="field">
+            <label for="shipping_address">Delivery Street Address</label>
+            <input type="text" name="shipping_address" id="shipping_address" placeholder="123 Albert St">
+          </div>
+          <div class="grid-2" style="gap: 0.85rem;">
+            <div class="field">
+              <label for="city">City</label>
+              <input type="text" name="city" id="city" value="Regina" required>
+            </div>
+            <div class="field">
+              <label for="country">Country</label>
+              <input type="text" name="country" id="country" value="Canada">
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="checkout-totals-box"
+          data-subtotal="{{ cart.subtotal }}"
+          data-tax-rate="{{ site.tax_rate_percent }}"
+          data-flat-shipping="{{ site.flat_shipping_cad }}"
+          data-free-threshold="{{ site.free_shipping_threshold_cad }}"
+          style="margin-top: 0.35rem;"
+        >
+          <div class="summary-row">
+            <span>Fulfillment</span>
+            <strong id="summary-fulfillment">Canadian Shipping</strong>
+          </div>
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span>{{ cart.subtotal|currency }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Shipping</span>
+            <strong id="summary-shipping">{{ shipping_est|currency }}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Estimated Tax ({{ site.tax_rate_percent }}%)</span>
+            <strong id="summary-tax">{{ tax_est|currency }}</strong>
+          </div>
+          <div class="summary-total" style="color: var(--bg-green);">
+            <span>Order Total (CAD)</span>
+            <span id="summary-grand-total">{{ total_est|currency }}</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" {% if not cart['items'] %}disabled{% endif %}>
+          {% if stripe_enabled %}Proceed to Stripe Checkout{% else %}Place Merchandise Order (Demo Mode){% endif %}
+        </button>
+
+        <div class="policy-note">
+          <strong>Store Policy:</strong> Separate checkout for merchandise so your shipping or Regina pickup details stay clear. Need help? <a href="{{ url('festival:contact') }}" style="text-decoration: underline;">Contact support</a>.
+        </div>
+      </form>
+    </aside>
+  </div>
+</section>
+{% endblock %}

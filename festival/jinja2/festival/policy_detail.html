@@ -1,0 +1,29 @@
+{% extends 'festival/base.html' %}
+
+{% block title %}{{ policy.title }} — GhanaFest Saskatchewan{% endblock %}
+{% block meta_description %}{{ policy.summary }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Official Policy</span>
+    <h1>{{ policy.title }}</h1>
+    <p>{{ policy.summary }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width: 860px;">
+    <article class="card card-body" style="padding: 2.25rem; line-height: 1.8;">
+      <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+        Last updated: {{ policy.updated_at.strftime('%B %d, %Y') }}
+      </div>
+      <div style="white-space: pre-line; color: var(--text);">{{ policy.body }}</div>
+      <div style="margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border); display:flex; gap:0.85rem; flex-wrap:wrap;">
+        <a href="{{ url('festival:contact') }}" class="btn btn-primary btn-sm">Questions? Contact Us</a>
+        <a href="{{ url('festival:home') }}" class="btn btn-outline btn-sm">← Back to Home</a>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'festival/base.html' %}
+
+{% block title %}Payment Cancelled — {{ order_code }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="digital-pass" style="text-align: center;">
+      <span class="pill pill-terracotta">Checkout Cancelled</span>
+      <h1 style="font-family: var(--font-display); font-size: 2.1rem; margin: 0.85rem 0 0.65rem;">Payment Was Not Completed</h1>
+      <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 1.75rem;">
+        Your {{ kind }} order (<strong>{{ order_code }}</strong>) was cancelled before payment completed. No charge was made.
+      </p>
+      <div style="display: flex; justify-content: center; gap: 0.85rem; flex-wrap: wrap;">
+        <a href="{{ url(retry_url) }}" class="btn btn-primary">Try Again</a>
+        <a href="{{ url('festival:home') }}" class="btn btn-outline">Back to Home</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

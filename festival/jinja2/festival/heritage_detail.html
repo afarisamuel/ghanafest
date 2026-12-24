@@ -1,0 +1,103 @@
+{% extends 'festival/base.html' %}
+
+{% block title %}{{ profile.name }} ({{ profile.country }}) — Explore Africa{% endblock %}
+{% block meta_description %}{{ profile.summary }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{{ request.build_absolute_uri(profile.image_url) }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div style="font-size: 0.84rem; color: rgba(248, 244, 234, 0.78); margin-bottom: 0.85rem;">
+      <a href="{{ url('festival:explore_africa') }}" style="text-decoration: underline;">Explore Africa</a>
+      <span style="margin: 0 0.45rem;">/</span>
+      <span>{{ profile.country }}</span>
+      <span style="margin: 0 0.45rem;">/</span>
+      <span style="color: var(--gold-bright);">{{ profile.name }}</span>
+    </div>
+    <span class="eyebrow">{{ profile.country }} • Heritage Profile</span>
+    <h1>{{ profile.name }}</h1>
+    <p>{{ profile.summary }}</p>
+  </div>
+</section>
+
+<div class="info-strip">
+  <div class="container info-strip-grid">
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Country</strong> — {{ profile.country }}</span>
+    </div>
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Photo Credit</strong> — {{ profile.photo_credit }}</span>
+    </div>
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Collection</strong> — GhanaFest Explore Africa</span>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="grid-2" style="align-items: start; gap: 2.25rem;">
+      <figure class="card" style="margin: 0;" data-reveal>
+        <div class="heritage-card-media" style="aspect-ratio: 4 / 3;">
+          <span class="pill pill-emerald heritage-country-badge">{{ profile.country }}</span>
+          <img src="{{ profile.image_url }}" alt="{{ profile.alt_text }}">
+        </div>
+        <figcaption class="card-body" style="font-size: 0.86rem; color: var(--text-muted); border-top: 1px solid var(--border);">
+          <div style="color: var(--text); font-weight: 600; margin-bottom: 0.25rem;">{{ profile.name }}, {{ profile.country }}</div>
+          <div>{{ profile.alt_text }}</div>
+          <div style="margin-top: 0.45rem; font-size: 0.78rem;">Source / Credit: {{ profile.photo_credit }}</div>
+        </figcaption>
+      </figure>
+
+      <article class="card card-body" style="border-top: 4px solid var(--gold); padding: 2rem;" data-reveal>
+        <span class="pill">Historical Account</span>
+        <h2 style="font-family: var(--font-display); font-size: 2rem; margin: 0.75rem 0 1rem;">Heritage &amp; Significance</h2>
+        <p style="font-size: 1.04rem; line-height: 1.8; color: var(--text-muted); margin: 0 0 1.75rem;">
+          {{ profile.historical_account }}
+        </p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+          {% if profile.source_url %}
+            <a href="{{ profile.source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Official UNESCO Source ↗</a>
+          {% endif %}
+          <a href="{{ url('festival:explore_africa') }}" class="btn btn-outline btn-sm">← All Heritage Sites</a>
+          <a href="{{ url('festival:festival_program') }}" class="btn btn-outline btn-sm">Festival 2027 →</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+{% if other_sites %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">Continue Exploring</span>
+        <h2>More African Landmarks</h2>
+      </div>
+      <a href="{{ url('festival:explore_africa') }}" class="btn btn-outline btn-sm">View All →</a>
+    </div>
+    <div class="grid-3">
+      {% for item in other_sites %}
+      <article class="heritage-card" data-reveal>
+        <div class="heritage-card-media">
+          <span class="pill pill-emerald heritage-country-badge">{{ item.country }}</span>
+          <img src="{{ item.image_url }}" alt="{{ item.alt_text }}">
+        </div>
+        <div class="card-body" style="display:flex; flex-direction:column; flex:1;">
+          <h3 style="font-family: var(--font-display); font-size: 1.28rem; margin: 0 0 0.4rem;">{{ item.name }}</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0 0 1rem; flex:1;">{{ item.summary }}</p>
+          <a href="{{ url('festival:heritage_detail', slug=item.slug) }}" class="btn btn-outline btn-sm">Read Profile →</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

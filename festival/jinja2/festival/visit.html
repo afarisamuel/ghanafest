@@ -1,0 +1,104 @@
+{% extends 'festival/base.html' %}
+
+{% block title %}Plan Your Visit — GhanaFest Saskatchewan{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">{{ site.festival_dates }} • {{ site.venue_name }}</span>
+    <h1>Plan Your Visit.</h1>
+    <p>Everything you need for a welcoming, family-friendly weekend in Regina: directions, parking, transit, accessibility, and local stays.</p>
+  </div>
+</section>
+
+<div class="info-strip">
+  <div class="container info-strip-grid">
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>City</strong> — Regina, Saskatchewan</span>
+    </div>
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Accessibility</strong> — Step-free entrances &amp; seating</span>
+    </div>
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Family Welcome</strong> — Dedicated kids &amp; market zones</span>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">Arrival Guide</span>
+        <h2>Getting Here &amp; Getting Around</h2>
+      </div>
+      <a href="{{ url('festival:tickets') }}" class="btn btn-primary btn-sm">Buy Tickets →</a>
+    </div>
+
+    <div class="grid-3">
+      <article class="visit-card" data-reveal>
+        <span class="pill">Directions &amp; Parking</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0.25rem 0;">Venue Access &amp; Parking</h3>
+        <p style="color: var(--text-muted); margin: 0; font-size: 0.93rem;">Marked festival parking lots, volunteer-guided drop-off lanes, and bike racks are located steps from the main gate.</p>
+      </article>
+
+      <article class="visit-card" data-reveal>
+        <span class="pill">Public Transit</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0.25rem 0;">Regina Transit</h3>
+        <p style="color: var(--text-muted); margin: 0; font-size: 0.93rem;">Frequent Regina Transit routes serve the festival corridor Friday through Sunday, with evening service after the Worship Concert.</p>
+      </article>
+
+      <article class="visit-card" data-reveal>
+        <span class="pill pill-emerald">Accessibility</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0.25rem 0;">Step-Free &amp; Assisted Seating</h3>
+        <p style="color: var(--text-muted); margin: 0; font-size: 0.93rem;">Paved pathways, accessible washrooms, and reserved stage-side seating are available. Contact us ahead for specific accommodations.</p>
+      </article>
+
+      <article class="visit-card" data-reveal>
+        <span class="pill pill-terracotta">Families</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0.25rem 0;">Family &amp; Kids Zones</h3>
+        <p style="color: var(--text-muted); margin: 0; font-size: 0.93rem;">Saturday Family &amp; Market Day features supervised youth craft tables, storytelling, and shaded family picnic areas.</p>
+      </article>
+
+      <article class="visit-card" data-reveal>
+        <span class="pill">Accommodation</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0.25rem 0;">Partner Hotels in Regina</h3>
+        <p style="color: var(--text-muted); margin: 0; font-size: 0.93rem;">Out-of-town guests from Saskatoon, Winnipeg, Calgary, and beyond can access weekend group blocks in downtown Regina.</p>
+      </article>
+
+      <article class="visit-card" data-reveal>
+        <span class="pill pill-emerald">Gate Check-In</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0.25rem 0;">QR Pass Entry</h3>
+        <p style="color: var(--text-muted); margin: 0; font-size: 0.93rem;">Bring your digital or printed QR pass code. Each ticket scans once at the gate, with backup manual lookup on site.</p>
+      </article>
+      <article class="visit-card" data-reveal>
+        <span class="pill pill-emerald">International Guests</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0.25rem 0;">Visa Invitation &amp; Hospitality</h3>
+        <p style="color: var(--text-muted); margin: 0 0 0.75rem; font-size: 0.93rem;">Travelling from outside Canada? Request an official event invitation letter (CAD $50) or book our $1,000 Hospitality Package.</p>
+        <a href="{{ url('festival:visa_invitation') }}" class="btn btn-outline btn-sm" style="align-self: flex-start;">Request Invitation →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container" style="max-width: 860px;">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">Visitor Questions</span>
+        <h2>Arrival &amp; Venue FAQs</h2>
+      </div>
+      <a href="{{ url('festival:contact') }}" class="btn btn-outline btn-sm">Ask a Question →</a>
+    </div>
+    {% for faq in faqs %}
+    <details class="faq-item" {% if faq.is_expanded %}open{% endif %}>
+      <summary>{{ faq.question }} <span>+</span></summary>
+      <p>{{ faq.answer }}</p>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

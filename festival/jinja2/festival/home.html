@@ -1,0 +1,558 @@
+{% extends 'festival/base.html' %}
+
+{% block title %}GhanaFest Saskatchewan 2027 — August 2027 • Regina, SK{% endblock %}
+
+{% block meta_description %}{{ site.hero_lead }}{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Festival",
+  "name": "{{ site.site_name }}",
+  "description": "{{ site.hero_lead }}",
+  "startDate": "2027-08-20",
+  "endDate": "2027-08-22",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+    "@type": "Place",
+    "name": "{{ site.venue_name }}",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Regina",
+      "addressRegion": "SK",
+      "addressCountry": "CA"
+    }
+  },
+  "organizer": {
+    "@type": "Organization",
+    "name": "GhanaFest Saskatchewan Event Productions Inc.",
+    "url": "{{ request.build_absolute_uri('/') }}"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="hero hero-carousel" id="hero-carousel" aria-label="Festival Highlights Carousel">
+  {% if site.enable_hero_video and site.culture_video_url %}
+    <div class="hero-bg-video-overlay" aria-hidden="true">
+      <video class="hero-video" autoplay muted loop playsinline poster="{{ site.hero_image_url }}">
+        <source src="{{ site.culture_video_url }}" type="video/mp4">
+      </video>
+    </div>
+  {% endif %}
+  {% if hero_slides %}
+    <div class="hero-slides">
+      {% for slide in hero_slides %}
+      <div class="hero-slide {% if loop.first %}active{% endif %}" data-hero-slide>
+        {% if not (site.enable_hero_video and site.culture_video_url) %}
+        <div class="hero-bg">
+          <img src="{{ slide.image_url }}" alt="{{ slide.title_prefix }} {{ slide.title_accent }}">
+        </div>
+        {% endif %}
+        <div class="container hero-content">
+          <span class="eyebrow">{{ slide.eyebrow }}</span>
+          <h1>{{ slide.title_prefix }} {% if slide.title_accent %}<span class="accent">{{ slide.title_accent }}</span>{% endif %}{{ slide.title_suffix }}</h1>
+          <p class="hero-lead">{{ slide.lead }}</p>
+          <div class="hero-cta">
+            <a href="{{ slide.primary_cta_url }}" class="btn btn-primary">{{ slide.primary_cta_label }}</a>
+            {% if slide.secondary_cta_label %}
+              <a href="{{ slide.secondary_cta_url }}" class="btn btn-outline">{{ slide.secondary_cta_label }}</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="hero-slide active">
+      <div class="hero-bg">
+        <img src="{{ site.hero_image_url }}" alt="{{ site.site_name }}">
+      </div>
+      <div class="container hero-content">
+        <span class="eyebrow">{{ site.hero_eyebrow }}</span>
+        <h1>{{ site.hero_title_prefix }} <span class="accent">{{ site.hero_title_accent }}</span>{{ site.hero_title_suffix }}</h1>
+        <p class="hero-lead">{{ site.hero_lead }}</p>
+        <div class="hero-cta">
+          <a href="{{ url('festival:tickets') }}" class="btn btn-primary">{{ site.hero_primary_cta }}</a>
+          <a href="{{ url('festival:about') }}" class="btn btn-outline">{{ site.hero_secondary_cta }}</a>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="container hero-bottom-bar">
+    <div class="hero-stats">
+      <div>
+        <div class="stat-value">{{ site.stat_1_value }}</div>
+        <div class="stat-label">{{ site.stat_1_label }}</div>
+      </div>
+      <div>
+        <div class="stat-value">{{ site.stat_2_value }}</div>
+        <div class="stat-label">{{ site.stat_2_label }}</div>
+      </div>
+      <div>
+        <div class="stat-value">{{ site.stat_3_value }}</div>
+        <div class="stat-label">{{ site.stat_3_label }}</div>
+      </div>
+    </div>
+
+    {% if hero_slides and hero_slides|length > 1 %}
+    <div class="hero-controls">
+      <button type="button" class="hero-arrow" id="hero-prev" aria-label="Previous slide">←</button>
+      <div class="hero-dots" role="tablist" aria-label="Choose hero slide">
+        {% for slide in hero_slides %}
+          <button
+            type="button"
+            class="hero-dot {% if loop.first %}active{% endif %}"
+            data-hero-dot="{{ loop.index0 }}"
+            aria-label="Slide {{ loop.index }}"
+          ></button>
+        {% endfor %}
+      </div>
+      <button type="button" class="hero-arrow" id="hero-next" aria-label="Next slide">→</button>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    {% for phrase in site.ticker_items %}
+      <span>{{ phrase }}</span>
+    {% endfor %}
+    {% for phrase in site.ticker_items %}
+      <span>{{ phrase }}</span>
+    {% endfor %}
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">{{ site.home_lineup_eyebrow }}</span>
+        <h2>{{ site.home_lineup_title }}</h2>
+      </div>
+      <a href="{{ url('festival:about') }}#lineup" class="btn btn-outline btn-sm">Full Schedule →</a>
+    </div>
+
+    <div class="grid-4">
+      {% for artist in headliners %}
+      <article class="card artist-card" data-reveal>
+        <div class="artist-meta">
+          <span class="pill">{{ artist.day }}</span>
+          <span>{{ artist.time_slot }}</span>
+        </div>
+        <h3>{{ artist.name }}</h3>
+        <div style="font-size: 0.85rem; color: var(--gold); font-weight: 600;">{{ artist.genre }} • {{ artist.stage }}</div>
+        <p>{{ artist.bio }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">{{ site.home_gallery_eyebrow }}</span>
+        <h2>{{ site.home_gallery_title }}</h2>
+      </div>
+      <a href="{{ url('festival:gallery') }}" class="btn btn-outline btn-sm">Open Full Gallery →</a>
+    </div>
+
+    <div class="grid-2">
+      {% for item in gallery_highlights %}
+      <a href="{{ url('festival:gallery') }}?category={{ item.category }}" class="gallery-card" data-reveal>
+        <div class="gallery-thumb">
+          <img src="{{ item.image_url }}" alt="{{ item.title }}">
+        </div>
+        <div class="gallery-info">
+          <span class="pill pill-terracotta">{{ item.get_category_display() }}</span>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.caption }}</p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">{{ site.home_tickets_eyebrow }}</span>
+        <h2>{{ site.home_tickets_title }}</h2>
+      </div>
+      <a href="{{ url('festival:tickets') }}" class="btn btn-primary btn-sm">Buy Tickets →</a>
+    </div>
+
+    <div class="grid-3">
+      {% for tier in ticket_tiers %}
+      <div class="tier-card {% if tier.is_featured %}selected{% endif %}" data-reveal>
+        <div class="tier-header">
+          <div>
+            {% if tier.badge %}
+              <span class="pill" style="margin-bottom: 0.6rem;">{{ tier.badge }}</span>
+            {% endif %}
+            <h3 style="font-family: var(--font-display); font-size: 1.5rem; margin: 0;">{{ tier.name }}</h3>
+          </div>
+          <div class="tier-price">{{ tier.price|currency }}</div>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.94rem;">{{ tier.subtitle }}</p>
+        <ul class="tier-perks">
+          {% for perk in tier.perks_list[:3] %}
+            <li>{{ perk }}</li>
+          {% endfor %}
+        </ul>
+        <div style="margin-top: 1.4rem;">
+          <a href="{{ url('festival:tickets') }}?tier={{ tier.slug }}" class="btn btn-outline btn-full">Select {{ tier.name }}</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">{{ site.home_shop_eyebrow }}</span>
+        <h2>{{ site.home_shop_title }}</h2>
+      </div>
+      <a href="{{ url('festival:shop') }}" class="btn btn-outline btn-sm">Visit Shop →</a>
+    </div>
+
+    <div class="grid-4">
+      {% for product in featured_products %}
+      <article class="card" data-reveal>
+        <div class="product-media">
+          {% if product.badge %}
+            <span class="pill pill-emerald product-badge">{{ product.badge }}</span>
+          {% endif %}
+          <img src="{{ product.image_url }}" alt="{{ product.name }}">
+        </div>
+        <div class="card-body">
+          <div style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase;">{{ product.get_category_display() }}</div>
+          <h3 class="product-title">{{ product.name }}</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 0.75rem;">
+            <span class="product-price">{{ product.price|currency }}</span>
+            <a href="{{ url('festival:shop') }}?category={{ product.category }}" class="btn btn-outline btn-sm">View</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- International Visa Invitation & $1,000 Hospitality Package -->
+<section class="section" id="visa-invitation">
+  <div class="container">
+    <div class="visa-promo-card" data-reveal>
+      <div>
+        <span class="eyebrow" style="background: rgba(244, 190, 59, 0.2); color: var(--gold-bright); border-color: rgba(244, 190, 59, 0.45);">{{ site.visa_section_eyebrow }}</span>
+        <h2 style="font-family: var(--font-display); font-size: clamp(1.9rem, 3.4vw, 2.7rem); margin: 0.85rem 0 0.35rem; color: #ffffff;">{{ site.visa_section_title }}</h2>
+        <div style="font-size: 0.95rem; font-weight: 600; color: var(--gold-bright); margin-bottom: 1rem;">{{ site.visa_section_subtitle }}</div>
+        <p style="font-weight: 700; color: #ffffff; margin: 0 0 0.5rem;">{{ site.visa_section_question }}</p>
+        <p style="margin: 0 0 1.4rem;">{{ site.visa_section_body }}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: center;">
+          <a href="{{ url('festival:visa_invitation') }}" class="btn btn-primary">{{ site.visa_section_cta }} →</a>
+          <a href="{{ url('festival:visa_invitation') }}?package=hospitality_package" class="btn btn-outline" style="border-color: rgba(255,255,255,0.5); color:#fff;">$1,000 Hospitality Package</a>
+        </div>
+        <p style="font-size: 0.82rem; margin: 0.9rem 0 0; opacity: 0.85;">{{ site.visa_section_note }}</p>
+      </div>
+
+      <div style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; padding: 1.5rem;">
+        <span class="pill" style="background: var(--gold); color: var(--text-dark);">$1,000 Hospitality Package</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.45rem; margin: 0.75rem 0; color: #ffffff;">All-Inclusive International Experience</h3>
+        <ul class="tier-perks" style="color: rgba(248, 244, 234, 0.92); margin-top: 0;">
+          <li>Official event invitation letter</li>
+          <li>Three-day festival access &amp; VIP gospel concert ticket</li>
+          <li>Four nights of shared accommodation</li>
+          <li>Airport pickup and drop-off &amp; Regina sightseeing tour</li>
+          <li>GhanaFest branded jersey &amp; festival souvenir package</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 1. Heritage & Story Spotlight -->
+<section class="section">
+  <div class="container">
+    <div class="grid-2" style="align-items: center;">
+      <div class="card" data-reveal>
+        <img src="{{ site.about_story_image_url }}" alt="{{ site.home_about_title }}" style="width:100%; height:100%; object-fit:cover;">
+      </div>
+      <div data-reveal>
+        <span class="eyebrow">{{ site.home_about_eyebrow }}</span>
+        <h2 style="font-family: var(--font-display); font-size: clamp(2rem, 3.6vw, 2.8rem); line-height: 1.12; margin: 0.9rem 0;">{{ site.home_about_title }}</h2>
+        <p style="color: var(--text-muted); font-size: 1.05rem; margin-bottom: 1.75rem;">{{ site.home_about_body }}</p>
+        <a href="{{ url('festival:about') }}" class="btn btn-outline">{{ site.home_about_cta }} →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Cultural Pillars Overview -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">{{ site.home_pillars_eyebrow }}</span>
+        <h2>{{ site.home_pillars_title }}</h2>
+      </div>
+      <a href="{{ url('festival:about') }}" class="btn btn-outline btn-sm">Explore All Pillars →</a>
+    </div>
+    <div class="grid-4">
+      {% for pillar in pillars %}
+      <article class="card card-body" data-reveal>
+        <div style="font-family: var(--font-display); font-size: 1.4rem; color: var(--gold-bright); font-weight: 700;">{{ pillar.number_label }}</div>
+        <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin: 0.45rem 0;">{{ pillar.title }}</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">{{ pillar.description }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 3. Festival Stages & Grounds -->
+<section class="section">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">{{ site.home_stages_eyebrow }}</span>
+        <h2>{{ site.home_stages_title }}</h2>
+      </div>
+    </div>
+    <div class="grid-4">
+      {% for stage in stages %}
+      <article class="card card-body" data-reveal>
+        <span class="pill pill-terracotta">{{ stage.vibe_tag }}</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin: 0.85rem 0 0.4rem;">{{ stage.name }}</h3>
+        <div style="font-size: 0.82rem; color: var(--gold); font-weight: 600; margin-bottom: 0.65rem;">{{ stage.capacity }}</div>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">{{ stage.description }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 4. 3-Day Weekend Schedule Snapshot -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">{{ site.home_schedule_eyebrow }}</span>
+        <h2>{{ site.home_schedule_title }}</h2>
+      </div>
+      <a href="{{ url('festival:about') }}#lineup" class="btn btn-outline btn-sm">Full Lineup →</a>
+    </div>
+    <div class="grid-3">
+      {% for item in schedule_days %}
+      <article class="card card-body" data-reveal>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="pill">{{ item.day_label }}</span>
+          <span style="font-size:0.84rem; color: var(--text-muted);">{{ item.date_label }}</span>
+        </div>
+        <h3 style="font-family: var(--font-display); font-size: 1.45rem; margin: 0.9rem 0 0.75rem;">{{ item.headline }}</h3>
+        <ul class="tier-perks">
+          {% for point in item.highlights_list %}
+            <li>{{ point }}</li>
+          {% endfor %}
+        </ul>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Explore Africa (4 Heritage Profiles) -->
+<section class="section">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">Explore Africa</span>
+        <h2>Discover a Continent Through Its Cultures &amp; Historic Places</h2>
+      </div>
+      <a href="{{ url('festival:explore_africa') }}" class="btn btn-outline btn-sm">All Heritage Profiles →</a>
+    </div>
+    <div class="grid-2">
+      {% for profile in heritage_sites %}
+      <a href="{{ url('festival:heritage_detail', slug=profile.slug) }}" class="card" data-reveal>
+        <div class="gallery-thumb">
+          <img src="{{ profile.image_url }}" alt="{{ profile.alt_text }}">
+        </div>
+        <div class="card-body">
+          <span class="pill pill-emerald">{{ profile.country }}</span>
+          <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0.55rem 0 0.35rem;">{{ profile.name }}</h3>
+          <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">{{ profile.summary }}</p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 5. Culinary Courtyard Showcase -->
+<section class="section">
+  <div class="container">
+    <div class="grid-2" style="align-items: center;">
+      <div data-reveal>
+        <span class="eyebrow">{{ site.home_culinary_eyebrow }}</span>
+        <h2 style="font-family: var(--font-display); font-size: clamp(2rem, 3.6vw, 2.8rem); line-height: 1.12; margin: 0.9rem 0;">{{ site.home_culinary_title }}</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">{{ site.home_culinary_body }}</p>
+        <div class="grid-2" style="gap: 1rem;">
+          {% for dish in culinary_items %}
+          <div class="card card-body">
+            <strong style="color: var(--gold-bright);">{{ dish.name }}</strong>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">{{ dish.origin }}</div>
+            <p style="margin: 0.45rem 0 0; font-size: 0.88rem; color: var(--text-muted);">{{ dish.description }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="card" data-reveal>
+        <img src="{{ site.home_culinary_image_url }}" alt="{{ site.home_culinary_title }}" style="width:100%; height:100%; object-fit:cover;">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Workshops & Creative Dialogues -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">{{ site.home_workshops_eyebrow }}</span>
+        <h2>{{ site.home_workshops_title }}</h2>
+      </div>
+    </div>
+    <div class="grid-4">
+      {% for ws in workshops %}
+      <article class="card card-body" data-reveal>
+        <span class="pill pill-emerald">{{ ws.schedule }}</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.25rem; margin: 0.85rem 0 0.35rem;">{{ ws.title }}</h3>
+        <div style="font-size: 0.82rem; color: var(--gold); margin-bottom: 0.6rem;">Hosted by {{ ws.host }}</div>
+        <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">{{ ws.description }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 7. Community Impact Metrics -->
+<section class="section">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">{{ site.home_impact_eyebrow }}</span>
+        <h2>{{ site.home_impact_title }}</h2>
+      </div>
+    </div>
+    <div class="grid-4">
+      <div class="impact-card" data-reveal>
+        <div class="impact-value">{{ site.impact_1_value }}</div>
+        <div class="impact-label">{{ site.impact_1_label }}</div>
+      </div>
+      <div class="impact-card" data-reveal>
+        <div class="impact-value">{{ site.impact_2_value }}</div>
+        <div class="impact-label">{{ site.impact_2_label }}</div>
+      </div>
+      <div class="impact-card" data-reveal>
+        <div class="impact-value">{{ site.impact_3_value }}</div>
+        <div class="impact-label">{{ site.impact_3_label }}</div>
+      </div>
+      <div class="impact-card" data-reveal>
+        <div class="impact-value">{{ site.impact_4_value }}</div>
+        <div class="impact-label">{{ site.impact_4_label }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Guest Voices & Testimonials -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">{{ site.home_testimonials_eyebrow }}</span>
+        <h2>{{ site.home_testimonials_title }}</h2>
+      </div>
+    </div>
+    <div class="grid-3">
+      {% for t in testimonials %}
+      <blockquote class="card quote-card" style="margin: 0;" data-reveal>
+        <p class="quote-text">“{{ t.quote }}”</p>
+        <footer>
+          <strong style="color: var(--gold-bright);">{{ t.author_name }}</strong>
+          <div style="font-size: 0.84rem; color: var(--text-muted);">{{ t.author_role }}</div>
+        </footer>
+      </blockquote>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 9. Partners & Supporters -->
+<section class="section">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">{{ site.home_partners_eyebrow }}</span>
+        <h2>{{ site.home_partners_title }}</h2>
+      </div>
+    </div>
+    <div class="grid-4">
+      {% for partner in partners %}
+      <div class="partner-tile" data-reveal>
+        <span style="font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold);">{{ partner.category }}</span>
+        <strong style="font-family: var(--font-display); font-size: 1.2rem;">{{ partner.name }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 10. Newsletter & Final CTA -->
+<section class="section section-alt" id="newsletter">
+  <div class="container">
+    <div class="newsletter-box" data-reveal>
+      <div>
+        <span class="eyebrow">{{ site.home_newsletter_eyebrow }}</span>
+        <h2 style="font-family: var(--font-display); font-size: 2rem; margin: 0.75rem 0 0.5rem;">{{ site.home_newsletter_title }}</h2>
+        <p style="margin: 0; color: var(--text-muted);">{{ site.home_newsletter_subtitle }}</p>
+      </div>
+      <div>
+        {% if newsletter_status %}
+          <div class="pill pill-emerald" style="margin-bottom: 0.85rem;">You're on the list! Watch your inbox for Accra updates.</div>
+        {% endif %}
+        <form method="post" action="{{ url('festival:newsletter_subscribe') }}" class="newsletter-form">
+          {{ csrf_input }}
+          <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true">
+          <input type="email" name="email" placeholder="you@example.com" required aria-label="Email address">
+          <button type="submit" class="btn btn-primary">Join List</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta">
+  <div class="container" data-reveal>
+    <span class="eyebrow">{{ site.home_final_cta_eyebrow }}</span>
+    <h2>{{ site.home_final_cta_title }}</h2>
+    <p style="max-width: 580px; margin: 0 auto 2rem; color: var(--text-muted); font-size: 1.08rem;">{{ site.home_final_cta_subtitle }}</p>
+    <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem;">
+      <a href="{{ url('festival:tickets') }}" class="btn btn-primary">Get Your Festival Pass</a>
+      <a href="{{ url('festival:shop') }}" class="btn btn-outline">Shop Official Merch</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

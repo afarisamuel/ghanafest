@@ -1,0 +1,70 @@
+{% extends 'festival/base.html' %}
+
+{% block title %}Gallery — GhanaFest 2026{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">{{ site.gallery_banner_eyebrow }}</span>
+    <h1>{{ site.gallery_banner_title }}</h1>
+    <p>{{ site.gallery_banner_subtitle }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="filter-bar">
+      <a href="{{ url('festival:gallery') }}" class="filter-chip {% if selected_category == 'all' %}active{% endif %}">All Moments</a>
+      {% for key, label in categories %}
+        <a href="{{ url('festival:gallery') }}?category={{ key }}" class="filter-chip {% if selected_category == key %}active{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="gallery-grid">
+      {% for item in items %}
+      <article
+        class="gallery-card"
+        data-reveal
+        data-lightbox-item
+        data-src="{{ item.image_url }}"
+        data-title="{{ item.title }}"
+        data-category="{{ item.get_category_display() }}"
+        data-photographer="{{ item.photographer }}"
+        data-year="{{ item.year }}"
+      >
+        <div class="gallery-thumb">
+          <img src="{{ item.image_url }}" alt="{{ item.title }}">
+        </div>
+        <div class="gallery-info">
+          <span class="pill pill-terracotta">{{ item.get_category_display() }}</span>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.caption }}</p>
+          <div style="margin-top: 0.6rem; font-size: 0.78rem; color: var(--text-muted);">
+            Photo by {{ item.photographer }} • {{ item.year }}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="lightbox" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="Gallery Lightbox">
+  <div class="lightbox-inner">
+    <div class="lightbox-media">
+      <img id="lightbox-img" src="" alt="">
+    </div>
+    <div class="lightbox-caption">
+      <div>
+        <strong id="lightbox-title" style="font-family: var(--font-display); font-size: 1.25rem;"></strong>
+        <div id="lightbox-meta" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;"></div>
+      </div>
+      <div class="lightbox-controls">
+        <button type="button" class="btn btn-outline btn-sm" id="lightbox-prev">← Prev</button>
+        <button type="button" class="btn btn-outline btn-sm" id="lightbox-next">Next →</button>
+        <button type="button" class="btn btn-primary btn-sm" id="lightbox-close">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

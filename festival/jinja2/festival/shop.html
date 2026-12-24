@@ -1,0 +1,193 @@
+{% extends 'festival/base.html' %}
+
+{% block title %}GhanaFest Store — Official Merchandise{% endblock %}
+{% block meta_description %}{{ site.shop_banner_subtitle }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1.5rem;">
+    <div>
+      <span class="eyebrow">{{ site.shop_banner_eyebrow }}</span>
+      <h1>{{ site.shop_banner_title }}</h1>
+      <p>{{ site.shop_banner_subtitle }}</p>
+    </div>
+    <button type="button" class="btn btn-primary" data-open-cart>
+      View Cart ({{ cart.total_count }}) →
+    </button>
+  </div>
+</section>
+
+<div class="store-perks-bar">
+  <div class="container store-perks-grid">
+    <div class="store-perk">
+      <span class="store-perk-dot"></span>
+      <span><strong>Canadian Shipping</strong> — Tracked delivery across Canada</span>
+    </div>
+    <div class="store-perk">
+      <span class="store-perk-dot"></span>
+      <span><strong>Free Regina Pickup</strong> — Collect at the Festival Merch Booth</span>
+    </div>
+    <div class="store-perk">
+      <span class="store-perk-dot"></span>
+      <span><strong>Official CAD Pricing</strong> — Powered by Stripe Checkout</span>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="store-toolbar">
+      <div class="filter-bar" style="margin-bottom: 0;">
+        <a href="{{ url('festival:store') }}" class="filter-chip {% if selected_category == 'all' %}active{% endif %}">All Items</a>
+        {% for key, label in categories %}
+          <a href="{{ url('festival:store') }}?category={{ key }}" class="filter-chip {% if selected_category == key %}active{% endif %}">{{ label }}</a>
+        {% endfor %}
+      </div>
+
+      <div class="store-controls">
+        <input type="search" id="store-search" class="store-search" placeholder="Search jerseys, SKU..." aria-label="Search store products">
+        <select id="store-sort" class="store-sort" aria-label="Sort products">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="store-grid" id="store-grid">
+      {% for product in products %}
+      <article
+        class="store-card"
+        data-product-card
+        data-name="{{ product.name }}"
+        data-sku="{{ product.sku }}"
+        data-category="{{ product.get_category_display() }}"
+        data-price="{{ product.price }}"
+        data-order="{{ product.order }}"
+      >
+        <div class="store-card-media">
+          {% if product.badge %}
+            <span class="pill pill-emerald product-badge">{{ product.badge }}</span>
+          {% endif %}
+          <img src="{{ product.image_url }}" alt="{{ product.name }}">
+          <button
+            type="button"
+            class="store-quick-btn"
+            data-quickview-btn
+            data-id="{{ product.id }}"
+            data-name="{{ product.name }}"
+            data-sku="{{ product.sku }}"
+            data-category="{{ product.get_category_display() }}"
+            data-price="{{ product.price }}"
+            data-description="{{ product.description }}"
+            data-fulfillment="{{ product.fulfillment_note }}"
+            data-sizes="{{ product.sizes_text }}"
+            data-image="{{ product.image_url }}"
+          >
+            Quick View
+          </button>
+        </div>
+
+        <div class="store-card-body">
+          <div class="store-meta-row">
+            <span>{{ product.get_category_display() }}</span>
+            <span>{% if product.sku %}{{ product.sku }}{% else %}{{ product.stock }} in stock{% endif %}</span>
+          </div>
+
+          <h2 class="product-title" style="margin: 0;">{{ product.name }}</h2>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0;">{{ product.description }}</p>
+
+          <form method="post" action="{{ url('festival:cart_add') }}" data-ajax-cart style="display:flex; flex-direction:column; flex:1;">
+            {{ csrf_input }}
+            <input type="hidden" name="product_id" value="{{ product.id }}">
+
+            {% if product.sizes_list %}
+              <div class="size-row">
+                {% for size in product.sizes_list %}
+                <label class="size-option">
+                  <input type="radio" name="size" value="{{ size }}" {% if loop.first %}checked{% endif %}>
+                  <span>{{ size }}</span>
+                </label>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="store-card-footer">
+              <div>
+                <div class="product-price" style="color: var(--bg-green);">{{ product.price|currency }}</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">{{ product.stock }} available</div>
+              </div>
+
+              <div style="display:flex; align-items:center; gap: 0.5rem;">
+                <div class="qty-stepper" data-qty-stepper>
+                  <button type="button" data-qty-dec aria-label="Decrease quantity">-</button>
+                  <input type="number" name="quantity" value="1" min="1" max="20" aria-label="Quantity">
+                  <button type="button" data-qty-inc aria-label="Increase quantity">+</button>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <span class="eyebrow">Store Policies</span>
+        <h2>Shipping, Pickup &amp; Returns</h2>
+      </div>
+    </div>
+    <div class="grid-3">
+      <article class="card card-body" data-reveal>
+        <span class="pill">Shipping</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin: 0.65rem 0 0.4rem;">Canadian Delivery</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">Orders ship with tracking from Regina, Saskatchewan. Delivery rates and totals are shown clearly before Stripe payment.</p>
+      </article>
+      <article class="card card-body" data-reveal>
+        <span class="pill pill-emerald">Pickup</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin: 0.65rem 0 0.4rem;">Regina Festival Pickup</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">Select Regina Festival Pickup at checkout to collect your jerseys and souvenirs at the official Merch Pavilion using your order code.</p>
+      </article>
+      <article class="card card-body" data-reveal>
+        <span class="pill pill-terracotta">Support</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin: 0.65rem 0 0.4rem;">Exchanges &amp; Order Help</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">Need a size exchange or help with a damaged item? Reach our store team anytime via the <a href="{{ url('festival:contact') }}" style="text-decoration: underline;">Contact page</a>.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Product Quick-View Modal -->
+<div class="quickview-modal" id="quickview-modal" role="dialog" aria-modal="true" aria-label="Product Quick View">
+  <div class="quickview-dialog">
+    <div class="quickview-media">
+      <img id="qv-img" src="" alt="">
+    </div>
+    <div class="quickview-content">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="pill pill-emerald" id="qv-category"></span>
+        <button type="button" class="qty-btn" id="qv-close" aria-label="Close quick view">✕</button>
+      </div>
+      <div id="qv-sku" style="font-size: 0.78rem; color: var(--text-muted);"></div>
+      <h2 id="qv-title" style="font-family: var(--font-display); font-size: 1.7rem; margin: 0;"></h2>
+      <div id="qv-price" style="font-size: 1.35rem; font-weight: 700; color: var(--bg-green);"></div>
+      <p id="qv-desc" style="margin: 0; color: var(--text-muted); font-size: 0.94rem;"></p>
+      <div id="qv-fulfillment" style="font-size: 0.84rem; color: var(--emerald); font-weight: 600;"></div>
+
+      <form method="post" action="{{ url('festival:cart_add') }}" data-ajax-cart style="margin-top: auto;">
+        {{ csrf_input }}
+        <input type="hidden" name="product_id" id="qv-product-id" value="">
+        <input type="hidden" name="quantity" value="1">
+        <div class="size-row" id="qv-sizes"></div>
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 0.75rem;">Add to Cart</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

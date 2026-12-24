@@ -1,0 +1,30 @@
+{% extends 'admin/base.html' %}
+{% load i18n %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+    {% if ghanafest_kpis %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        {% for kpi in ghanafest_kpis %}
+        <div class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 rounded-default p-4 shadow-xs">
+            <div class="text-xs font-semibold uppercase tracking-wider text-base-500 dark:text-base-400">
+                {{ kpi.label }}
+            </div>
+            <div class="text-2xl font-bold text-primary-700 dark:text-primary-400 mt-1">
+                {{ kpi.value }}
+            </div>
+            <div class="text-xs text-base-500 dark:text-base-400 mt-1">
+                {{ kpi.sub }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% include "unfold/helpers/dashboard_default.html" %}
+{% endblock %}

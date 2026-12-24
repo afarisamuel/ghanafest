@@ -1,0 +1,14 @@
+/* GhanaFest Saskatchewan Unfold Admin Accents */
+:root {
+  --ghanafest-gold: #e8aa25;
+  --ghanafest-green: #0d3b26;
+  --ghanafest-ivory: #f7f3e9;
+}
+
+body:not(.dark) {
+  background-color: var(--ghanafest-ivory);
+}
+
+#header {
+  border-bottom: 3px solid var(--ghanafest-gold);
+}
