@@ -20,6 +20,7 @@ from .emails import (
     send_association_registration_email,
     send_shop_confirmation_email,
     send_ticket_confirmation_email,
+    send_vendor_registration_email,
     send_visa_request_confirmation_email,
 )
 from .payments import (
@@ -57,6 +58,7 @@ from .models import (
     TicketOrder,
     TicketPass,
     TicketTier,
+    VendorRegistration,
     VisaInvitationRequest,
     VisitGuideCard,
     Workshop,
@@ -537,6 +539,60 @@ def company_profile(request):
     return render_page(request, 'festival/company_profile.html', {}, 'about')
 
 
+def vendors(request):
+    """Dedicated Vendor Registration page for food, craft, fashion, and service booths."""
+    submitted_vendor = None
+    error_message = ''
+    if request.method == 'POST':
+        if is_honeypot_triggered(request):
+            return redirect('festival:vendors')
+        if is_rate_limited(request, 'vendors', limit=10, window_seconds=60):
+            error_message = 'Too many submissions. Please wait a minute and try again.'
+        else:
+            business_name = request.POST.get('business_name', '').strip()
+            category = request.POST.get('category', 'food')
+            contact_name = request.POST.get('contact_name', '').strip()
+            email = request.POST.get('email', '').strip()
+            phone = request.POST.get('phone', '').strip()
+            city_province = request.POST.get('city_province', '').strip() or 'Regina, SK'
+            days_attending = request.POST.get('days_attending', 'saturday')
+            products_description = request.POST.get('products_description', '').strip()
+            needs_electricity = request.POST.get('needs_electricity') == 'on'
+            food_permit_confirmed = request.POST.get('food_permit_confirmed') == 'on'
+
+            if not all([business_name, contact_name, email, phone, products_description]):
+                error_message = 'Please complete all required business, contact, and product description fields.'
+            else:
+                vendor = VendorRegistration.objects.create(
+                    business_name=business_name,
+                    category=category,
+                    contact_name=contact_name,
+                    email=email,
+                    phone=phone,
+                    city_province=city_province,
+                    days_attending=days_attending,
+                    products_description=products_description,
+                    needs_electricity=needs_electricity,
+                    food_permit_confirmed=food_permit_confirmed,
+                )
+                send_vendor_registration_email(vendor)
+                submitted_vendor = vendor
+
+    approved_vendors = VendorRegistration.objects.filter(is_approved=True)
+    return render_page(
+        request,
+        'festival/vendors.html',
+        {
+            'categories': VendorRegistration.CATEGORY_CHOICES,
+            'days_choices': VendorRegistration.DAYS_CHOICES,
+            'approved_vendors': approved_vendors,
+            'submitted_vendor': submitted_vendor,
+            'error_message': error_message,
+        },
+        'vendors',
+    )
+
+
 def visa_invitation(request):
     """International attendee visa invitation letter & $1,000 hospitality package registration."""
     site = SiteSettings.load()
@@ -918,6 +974,7 @@ def sitemap_xml(request):
         ('festival:visa_invitation', '0.8', 'monthly'),
         ('festival:sponsorship', '0.8', 'monthly'),
         ('festival:associations', '0.8', 'monthly'),
+        ('festival:vendors', '0.8', 'monthly'),
         ('festival:company_profile', '0.7', 'monthly'),
         ('festival:get_involved', '0.8', 'monthly'),
         ('festival:gallery', '0.7', 'monthly'),

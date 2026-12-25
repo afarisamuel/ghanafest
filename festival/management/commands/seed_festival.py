@@ -783,7 +783,7 @@ class Command(BaseCommand):
         content_group.permissions.set(content_perms)
 
         staff_group, _ = Group.objects.get_or_create(name='Fulfilment & Gate Staff')
-        staff_models = ['ticketorder', 'ticketpass', 'shoporder', 'shoporderitem', 'product', 'visainvitationrequest', 'associationregistration']
+        staff_models = ['ticketorder', 'ticketpass', 'shoporder', 'shoporderitem', 'product', 'visainvitationrequest', 'associationregistration', 'vendorregistration']
         staff_perms = Permission.objects.filter(content_type__app_label='festival', content_type__model__in=staff_models)
         staff_group.permissions.set(staff_perms)
 

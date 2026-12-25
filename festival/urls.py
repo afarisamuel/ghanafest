@@ -19,6 +19,7 @@ urlpatterns = [
     path('get-involved/', views.get_involved, name='get_involved'),
     path('sponsorship/', views.sponsorship, name='sponsorship'),
     path('associations/', views.associations, name='associations'),
+    path('vendors/', views.vendors, name='vendors'),
     path('company-profile/', views.company_profile, name='company_profile'),
     path('contact/', views.contact, name='contact'),
     path('gallery/', views.gallery, name='gallery'),

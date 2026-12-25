@@ -176,3 +176,35 @@ def send_association_registration_email(assoc) -> None:
         recipient_list=[site.contact_email],
         fail_silently=True,
     )
+
+
+def send_vendor_registration_email(vendor) -> None:
+    """Confirm vendor registration and notify the festival coordinator."""
+    site = SiteSettings.load()
+    send_mail(
+        subject=f"GhanaFest 2027 Vendor Application Received — {vendor.registration_code}",
+        message=(
+            f"Hello {vendor.contact_name},\n\n"
+            f"Thank you for registering {vendor.business_name} ({vendor.registration_code}) as a vendor for GhanaFest Saskatchewan 2027 (August 20–22, 2027).\n"
+            f"Category: {vendor.get_category_display()}\n"
+            f"Schedule: {vendor.get_days_attending_display()}\n\n"
+            f"Our vendor coordination team will review your application and follow up with booth guidelines and next steps.\n"
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[vendor.email],
+        fail_silently=True,
+    )
+    send_mail(
+        subject=f"[Vendor Application: {vendor.registration_code}] {vendor.business_name}",
+        message=(
+            f"Business: {vendor.business_name}\n"
+            f"Category: {vendor.get_category_display()}\n"
+            f"Contact: {vendor.contact_name} <{vendor.email}> ({vendor.phone})\n"
+            f"Location: {vendor.city_province} | Days: {vendor.get_days_attending_display()}\n"
+            f"Electricity: {'Yes' if vendor.needs_electricity else 'No'} | Food Permit Confirmed: {'Yes' if vendor.food_permit_confirmed else 'No'}\n\n"
+            f"{vendor.products_description}\n"
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[site.contact_email],
+        fail_silently=True,
+    )

@@ -32,6 +32,7 @@ from .models import (
     TicketOrder,
     TicketPass,
     TicketTier,
+    VendorRegistration,
     VisaInvitationRequest,
     VisitGuideCard,
     Workshop,
@@ -133,6 +134,7 @@ class SiteSettingsAdmin(ModelAdmin):
                 'get_involved_banner_eyebrow', 'get_involved_banner_title', 'get_involved_banner_subtitle',
                 'sponsorship_banner_eyebrow', 'sponsorship_banner_title', 'sponsorship_banner_subtitle',
                 'associations_banner_eyebrow', 'associations_banner_title', 'associations_banner_subtitle',
+                'vendors_banner_eyebrow', 'vendors_banner_title', 'vendors_banner_subtitle',
                 'contact_banner_eyebrow', 'contact_banner_title', 'contact_banner_subtitle',
             ),
         }),
@@ -421,3 +423,16 @@ class AssociationRegistrationAdmin(ModelAdmin):
 class VisitGuideCardAdmin(ModelAdmin):
     list_display = ('title', 'badge', 'badge_style', 'order')
     list_editable = ('badge_style', 'order')
+
+
+@admin.register(VendorRegistration)
+class VendorRegistrationAdmin(ModelAdmin):
+    list_display = (
+        'registration_code', 'business_name', 'category', 'contact_name',
+        'email', 'days_attending', 'needs_electricity', 'is_approved', 'created_at',
+    )
+    list_filter = ('category', 'days_attending', 'needs_electricity', 'food_permit_confirmed', 'is_approved')
+    list_editable = ('is_approved',)
+    search_fields = ('registration_code', 'business_name', 'contact_name', 'email')
+    readonly_fields = ('registration_code', 'created_at')
+    actions = [export_as_csv]

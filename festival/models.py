@@ -316,6 +316,11 @@ class SiteSettings(models.Model):
     associations_banner_subtitle = models.TextField(
         default='GhanaFest Saskatchewan welcomes African cultural associations across Saskatchewan and Canada to participate in showcases, flag ceremonies, and community booths.'
     )
+    vendors_banner_eyebrow = models.CharField(max_length=100, default='Saturday Family & Market Day • Aug 21, 2027')
+    vendors_banner_title = models.CharField(max_length=140, default='Vendor Registration.')
+    vendors_banner_subtitle = models.TextField(
+        default='Apply for a food, craft, fashion, or community business booth at GhanaFest Saskatchewan 2027 in Regina.'
+    )
     contact_banner_eyebrow = models.CharField(max_length=100, default='Official Support & Routing')
     contact_banner_title = models.CharField(max_length=140, default='Contact GhanaFest Saskatchewan.')
     contact_banner_subtitle = models.TextField(
@@ -1088,3 +1093,46 @@ class VisitGuideCard(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class VendorRegistration(models.Model):
+    """Dedicated vendor booth registration for GhanaFest Saskatchewan."""
+
+    CATEGORY_CHOICES = [
+        ('food', 'African Food & Beverage Vendor'),
+        ('crafts', 'Arts, Crafts & Textiles'),
+        ('fashion', 'Fashion, Apparel & Accessories'),
+        ('services', 'Community / Business Services'),
+    ]
+
+    DAYS_CHOICES = [
+        ('saturday', 'Saturday Family & Market Day (Aug 21, 2027)'),
+        ('weekend', 'All 3 Days (Aug 20–22, 2027)'),
+    ]
+
+    registration_code = models.CharField(max_length=24, unique=True, blank=True)
+    business_name = models.CharField(max_length=160)
+    category = models.CharField(max_length=30, choices=CATEGORY_CHOICES, default='food')
+    contact_name = models.CharField(max_length=140)
+    email = models.EmailField()
+    phone = models.CharField(max_length=40)
+    city_province = models.CharField(max_length=120, default='Regina, SK')
+    days_attending = models.CharField(max_length=20, choices=DAYS_CHOICES, default='saturday')
+    products_description = models.TextField(help_text='Describe food items, crafts, or services you plan to offer')
+    needs_electricity = models.BooleanField(default=False)
+    food_permit_confirmed = models.BooleanField(default=False)
+    is_approved = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Vendor Registration'
+        verbose_name_plural = 'Vendor Registrations'
+
+    def save(self, *args, **kwargs):
+        if not self.registration_code:
+            self.registration_code = generate_order_code('GF-VEND')
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.registration_code} — {self.business_name}"

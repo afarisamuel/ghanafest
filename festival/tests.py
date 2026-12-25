@@ -24,6 +24,7 @@ from .models import (
     TicketOrder,
     TicketPass,
     TicketTier,
+    VendorRegistration,
     VisaInvitationRequest,
     VisitGuideCard,
 )
@@ -47,6 +48,7 @@ class FestivalPagesAndFlowsTests(TestCase):
             reverse('festival:visa_invitation'),
             reverse('festival:sponsorship'),
             reverse('festival:associations'),
+            reverse('festival:vendors'),
             reverse('festival:company_profile'),
             reverse('festival:get_involved'),
             reverse('festival:contact'),
@@ -619,6 +621,29 @@ class FestivalPagesAndFlowsTests(TestCase):
         self.assertContains(visit_res, 'Custom Admin Visit Title')
         self.assertContains(visit_res, 'Passes 2027')
         self.assertContains(visit_res, 'Shuttle Info')
+
+    def test_vendor_registration_flow(self):
+        vend_res = self.client.post(
+            reverse('festival:vendors'),
+            {
+                'business_name': 'Regina Jollof Kitchen',
+                'category': 'food',
+                'days_attending': 'saturday',
+                'contact_name': 'Yaw Mensah',
+                'city_province': 'Regina, SK',
+                'email': 'yaw@jollof.example',
+                'phone': '+13065550177',
+                'products_description': 'Jollof rice, kelewele, and sobolo.',
+                'needs_electricity': 'on',
+                'food_permit_confirmed': 'on',
+            },
+        )
+        self.assertEqual(vend_res.status_code, 200)
+        vendor = VendorRegistration.objects.get(email='yaw@jollof.example')
+        self.assertTrue(vendor.registration_code.startswith('GF-VEND-'))
+        self.assertContains(vend_res, vendor.registration_code)
+        self.assertTrue(vendor.needs_electricity)
+        self.assertTrue(vendor.food_permit_confirmed)
 
     @override_settings(STRIPE_SECRET_KEY='sk_test_mock', STRIPE_WEBHOOK_SECRET='whsec_mock')
     @patch('festival.payments.stripe.Webhook.construct_event')
