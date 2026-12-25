@@ -474,7 +474,7 @@ def sponsorship(request):
         request,
         'festival/sponsorship.html',
         {'tiers': tiers, 'submitted': submitted, 'error_message': error_message},
-        'get_involved',
+        'sponsorship',
     )
 
 

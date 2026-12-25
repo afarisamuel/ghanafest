@@ -253,7 +253,7 @@ class Command(BaseCommand):
             defaults={
                 'site_name': 'GhanaFest Saskatchewan',
                 'brand_badge': 'GF',
-                'brand_short_year': '2027',
+                'brand_short_year': '',
                 'footer_description': 'GhanaFest Saskatchewan Event Productions Inc. — Three days of Ghanaian culture, African food and music, family activities, and live gospel worship in Regina, Saskatchewan.',
                 'venue_name': 'Regina, Saskatchewan, Canada',
                 'festival_dates': 'August 20–22, 2027',

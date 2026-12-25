@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}GhanaFest Saskatchewan 2027 — Regina, SK{% endblock %}</title>
+  <title>{% block title %}GhanaFest Saskatchewan — Regina, SK{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}{{ site.seo_default_description }}{% endblock %}">
   <meta name="keywords" content="{{ site.seo_keywords }}">
   <meta name="robots" content="{% block meta_robots %}index, follow{% endblock %}">
@@ -71,17 +71,17 @@
         <img src="{{ site.site_logo_url }}" alt="{{ site.site_name }} Logo" class="brand-logo-img">
         <span class="brand-text">
           <span class="brand-title">GHANAFEST</span>
-          <span class="brand-sub">SASKATCHEWAN • {{ site.brand_short_year }}</span>
+          <span class="brand-sub">SASKATCHEWAN{% if site.brand_short_year %} • {{ site.brand_short_year }}{% endif %}</span>
         </span>
       </a>
 
       <ul class="nav-links" data-nav-links>
-        <li><a href="{{ url('festival:festival_program') }}" class="{% if active_nav == 'festival' %}active{% endif %}">Festival 2027</a></li>
+        <li><a href="{{ url('festival:festival_program') }}" class="{% if active_nav == 'festival' %}active{% endif %}">Festival</a></li>
         <li><a href="{{ url('festival:explore_africa') }}" class="{% if active_nav == 'explore_africa' %}active{% endif %}">Explore Africa</a></li>
         <li><a href="{{ url('festival:store') }}" class="{% if active_nav == 'shop' %}active{% endif %}">Store</a></li>
         <li><a href="{{ url('festival:get_involved') }}" class="{% if active_nav == 'get_involved' %}active{% endif %}">Get Involved</a></li>
         <li><a href="{{ url('festival:about') }}" class="{% if active_nav == 'about' %}active{% endif %}">About</a></li>
-        <li><a href="{{ url('festival:visit') }}" class="{% if active_nav == 'visit' %}active{% endif %}">Visit</a></li>
+        <li><a href="{{ url('festival:sponsorship') }}" class="{% if active_nav == 'sponsorship' %}active{% endif %}">Sponsorship</a></li>
         <li><a href="{{ url('festival:contact') }}" class="{% if active_nav == 'contact' %}active{% endif %}">Contact</a></li>
       </ul>
 
@@ -126,7 +126,7 @@
           <h4>Explore</h4>
           <ul class="footer-links">
             <li><a href="{{ url('festival:home') }}">Home</a></li>
-            <li><a href="{{ url('festival:festival_program') }}">Festival 2027</a></li>
+            <li><a href="{{ url('festival:festival_program') }}">Festival</a></li>
             <li><a href="{{ url('festival:explore_africa') }}">Explore Africa</a></li>
             <li><a href="{{ url('festival:tickets') }}">Buy Tickets</a></li>
             <li><a href="{{ url('festival:store') }}">GhanaFest Store</a></li>

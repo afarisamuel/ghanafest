@@ -21,7 +21,7 @@ class SiteSettings(models.Model):
     # Brand & Footer
     site_name = models.CharField(max_length=80, default='GhanaFest Saskatchewan')
     brand_badge = models.CharField(max_length=6, default='GF')
-    brand_short_year = models.CharField(max_length=12, default='2027')
+    brand_short_year = models.CharField(max_length=12, blank=True, default='')
     site_logo = models.ImageField(upload_to='site/', blank=True, null=True)
     site_logo_path = models.CharField(max_length=255, default='festival/images/ghanafest-logo.jpg')
     nav_tickets_cta = models.CharField(max_length=40, default='Buy Tickets')

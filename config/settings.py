@@ -192,7 +192,7 @@ STRIPE_CURRENCY = os.environ.get('STRIPE_CURRENCY', 'cad')
 
 UNFOLD = {
     'SITE_TITLE': 'GhanaFest Saskatchewan Admin',
-    'SITE_HEADER': 'GhanaFest 2027',
+    'SITE_HEADER': 'GhanaFest Saskatchewan',
     'SITE_SUBHEADER': 'Regina, Saskatchewan',
     'SITE_ICON': lambda request: static('festival/images/ghanafest-logo.jpg'),
     'SITE_LOGO': lambda request: static('festival/images/ghanafest-logo.jpg'),
