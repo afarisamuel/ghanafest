@@ -9,6 +9,7 @@ from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
 from .models import (
     Artist,
+    AssociationRegistration,
     ContactMessage,
     CulinaryItem,
     CulturalPillar,
@@ -26,11 +27,13 @@ from .models import (
     ShopOrder,
     ShopOrderItem,
     SiteSettings,
+    SponsorshipTier,
     Testimonial,
     TicketOrder,
     TicketPass,
     TicketTier,
     VisaInvitationRequest,
+    VisitGuideCard,
     Workshop,
 )
 from .emails import send_visa_approved_email
@@ -44,9 +47,22 @@ class SiteSettingsAdmin(ModelAdmin):
     fieldsets = (
         ('Brand & Footer', {
             'fields': (
-                'site_name', 'brand_badge', 'brand_short_year',
+                'site_name', 'brand_badge', 'brand_short_year', 'nav_tickets_cta',
+                'site_logo', 'site_logo_path',
                 'footer_description', 'venue_name', 'festival_dates',
                 'doors_open_text', 'contact_email', 'copyright_text', 'footer_cities',
+            ),
+        }),
+        ('Official Social Media & Business WhatsApp', {
+            'fields': (
+                'facebook_url', 'instagram_url', 'youtube_url', 'tiktok_url',
+                ('whatsapp_url', 'whatsapp_display'),
+            ),
+        }),
+        ('Corporate Company Profile', {
+            'fields': (
+                'company_legal_name', 'company_jurisdiction',
+                'company_mission', 'company_overview',
             ),
         }),
         ('Home Hero & Ticker', {
@@ -109,6 +125,17 @@ class SiteSettingsAdmin(ModelAdmin):
                 'checkout_banner_eyebrow', 'checkout_banner_title', 'checkout_banner_subtitle',
             ),
         }),
+        ('Festival, Explore Africa, Visit & Community Banners', {
+            'fields': (
+                'festival_banner_eyebrow', 'festival_banner_title', 'festival_banner_subtitle',
+                'explore_banner_eyebrow', 'explore_banner_title', 'explore_banner_subtitle',
+                'visit_banner_eyebrow', 'visit_banner_title', 'visit_banner_subtitle',
+                'get_involved_banner_eyebrow', 'get_involved_banner_title', 'get_involved_banner_subtitle',
+                'sponsorship_banner_eyebrow', 'sponsorship_banner_title', 'sponsorship_banner_subtitle',
+                'associations_banner_eyebrow', 'associations_banner_title', 'associations_banner_subtitle',
+                'contact_banner_eyebrow', 'contact_banner_title', 'contact_banner_subtitle',
+            ),
+        }),
         ('SEO, Social Sharing & Analytics', {
             'fields': (
                 'seo_default_description', 'seo_keywords',
@@ -128,6 +155,7 @@ class SiteSettingsAdmin(ModelAdmin):
                 'visa_section_eyebrow', 'visa_section_title', 'visa_section_subtitle',
                 'visa_section_question', 'visa_section_body', 'visa_section_cta', 'visa_section_note',
                 ('visa_admin_fee_cad', 'hospitality_package_price_cad'),
+                'hospitality_inclusions_text', 'visa_steps_text', 'visa_disclaimer_text',
             ),
         }),
     )
@@ -227,9 +255,9 @@ class PolicyPageAdmin(ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(ModelAdmin):
-    list_display = ('name', 'sku', 'category', 'price', 'stock', 'is_featured', 'order')
-    list_filter = ('category', 'is_featured')
-    list_editable = ('price', 'stock', 'is_featured', 'order')
+    list_display = ('name', 'sku', 'category', 'price', 'stock', 'stock_status', 'is_featured', 'order')
+    list_filter = ('category', 'stock_status', 'is_featured')
+    list_editable = ('price', 'stock', 'stock_status', 'is_featured', 'order')
     prepopulated_fields = {'slug': ('name',)}
 
 
@@ -370,3 +398,26 @@ class VisaInvitationRequestAdmin(ModelAdmin):
             url = reverse('festival:visa_letter_pdf', kwargs={'request_code': obj.request_code})
             return format_html('<a href="{}" target="_blank">Preview PDF</a>', url)
         return '-'
+
+
+@admin.register(SponsorshipTier)
+class SponsorshipTierAdmin(ModelAdmin):
+    list_display = ('name', 'contribution_cad', 'is_featured', 'order')
+    list_editable = ('contribution_cad', 'is_featured', 'order')
+    prepopulated_fields = {'slug': ('name',)}
+
+
+@admin.register(AssociationRegistration)
+class AssociationRegistrationAdmin(ModelAdmin):
+    list_display = ('association_name', 'heritage_country', 'contact_name', 'email', 'city_province', 'participation_type', 'is_approved', 'created_at')
+    list_filter = ('participation_type', 'is_approved', 'heritage_country')
+    list_editable = ('is_approved',)
+    search_fields = ('association_name', 'heritage_country', 'contact_name', 'email')
+    readonly_fields = ('created_at',)
+    actions = [export_as_csv]
+
+
+@admin.register(VisitGuideCard)
+class VisitGuideCardAdmin(ModelAdmin):
+    list_display = ('title', 'badge', 'badge_style', 'order')
+    list_editable = ('badge_style', 'order')

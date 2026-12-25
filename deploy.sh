@@ -140,7 +140,7 @@ if [ ! -f "$ENV_FILE" ]; then
     warn "Copy $APP_DIR/.env.example to $ENV_FILE and configure it."
 fi
 MANAGE="$VENV/bin/python $APP_DIR/manage.py"
-RUN_MANAGE="cd $APP_DIR && ([ -f $ENV_FILE ] && set -a && source $ENV_FILE && set +a || true) && $MANAGE"
+RUN_MANAGE="cd $APP_DIR && $MANAGE"
 
 sudo -u "$APP_USER" bash -c "$RUN_MANAGE migrate --no-input"
 sudo -u "$APP_USER" bash -c "$RUN_MANAGE seed_festival"

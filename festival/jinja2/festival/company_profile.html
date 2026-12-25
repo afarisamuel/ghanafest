@@ -1,0 +1,50 @@
+{% extends 'festival/base.html' %}
+
+{% block title %}Company Profile — {{ site.company_legal_name }}{% endblock %}
+{% block meta_description %}{{ site.company_overview }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Corporate Company Profile</span>
+    <h1>{{ site.company_legal_name }}</h1>
+    <p>{{ site.company_jurisdiction }} • Official organizer of GhanaFest Saskatchewan 2027 (August 20–22, 2027).</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width: 960px; display: grid; gap: 1.75rem;">
+    <article class="card card-body" style="padding: 2rem; border-top: 4px solid var(--gold);">
+      <span class="pill">Corporate Overview</span>
+      <h2 style="font-family: var(--font-display); font-size: 1.85rem; margin: 0.75rem 0;">Who We Are</h2>
+      <p style="color: var(--text-muted); line-height: 1.8; margin: 0 0 1.25rem;">{{ site.company_overview }}</p>
+      <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0 0 0.5rem;">Our Mission</h3>
+      <p style="color: var(--text-muted); line-height: 1.75; margin: 0;">{{ site.company_mission }}</p>
+    </article>
+
+    <div class="grid-2">
+      <article class="card card-body">
+        <span class="pill pill-emerald">Governance &amp; Operations</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0.65rem 0 0.5rem;">Legal &amp; Contact Details</h3>
+        <ul class="tier-perks" style="margin-top: 0;">
+          <li>Legal Name: {{ site.company_legal_name }}</li>
+          <li>Jurisdiction: {{ site.company_jurisdiction }}</li>
+          <li>Host City: {{ site.venue_name }}</li>
+          <li>Event Dates: {{ site.festival_dates }}</li>
+          <li>General Email: {{ site.contact_email }}</li>
+        </ul>
+      </article>
+      <article class="card card-body">
+        <span class="pill">Collaborate With Us</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0.65rem 0 0.5rem;">Outreach &amp; Partnerships</h3>
+        <p style="color: var(--text-muted); font-size: 0.94rem; margin: 0 0 1.1rem;">Connect with our team for corporate sponsorship, African association participation, media, or vendor enquiries.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+          <a href="{{ url('festival:sponsorship') }}" class="btn btn-primary btn-sm">Sponsorship</a>
+          <a href="{{ url('festival:associations') }}" class="btn btn-outline btn-sm">Associations</a>
+          <a href="{{ url('festival:contact') }}" class="btn btn-outline btn-sm">Contact Us</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

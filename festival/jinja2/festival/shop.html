@@ -115,7 +115,13 @@
             <div class="store-card-footer">
               <div>
                 <div class="product-price" style="color: var(--bg-green);">{{ product.price|currency }}</div>
-                <div style="font-size: 0.75rem; color: var(--text-muted);">{{ product.stock }} available</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">
+                  {% if product.stock_status == 'in_stock' %}
+                    {{ product.stock }} in stock
+                  {% else %}
+                    {{ product.get_stock_status_display() }}
+                  {% endif %}
+                </div>
               </div>
 
               <div style="display:flex; align-items:center; gap: 0.5rem;">

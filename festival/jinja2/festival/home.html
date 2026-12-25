@@ -242,7 +242,10 @@
           <h3 class="product-title">{{ product.name }}</h3>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 0.75rem;">
             <span class="product-price">{{ product.price|currency }}</span>
-            <a href="{{ url('festival:shop') }}?category={{ product.category }}" class="btn btn-outline btn-sm">View</a>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">{{ product.get_stock_status_display() }}</span>
+          </div>
+          <div style="margin-top: 0.75rem;">
+            <a href="{{ url('festival:store') }}?category={{ product.category }}" class="btn btn-outline btn-sm btn-full">View in Store</a>
           </div>
         </div>
       </article>
@@ -269,14 +272,12 @@
       </div>
 
       <div style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; padding: 1.5rem;">
-        <span class="pill" style="background: var(--gold); color: var(--text-dark);">$1,000 Hospitality Package</span>
+        <span class="pill" style="background: var(--gold); color: var(--text-dark);">{{ site.hospitality_package_price_cad|currency }} Hospitality Package</span>
         <h3 style="font-family: var(--font-display); font-size: 1.45rem; margin: 0.75rem 0; color: #ffffff;">All-Inclusive International Experience</h3>
         <ul class="tier-perks" style="color: rgba(248, 244, 234, 0.92); margin-top: 0;">
-          <li>Official event invitation letter</li>
-          <li>Three-day festival access &amp; VIP gospel concert ticket</li>
-          <li>Four nights of shared accommodation</li>
-          <li>Airport pickup and drop-off &amp; Regina sightseeing tour</li>
-          <li>GhanaFest branded jersey &amp; festival souvenir package</li>
+          {% for inc in site.hospitality_inclusions_list[:5] %}
+            <li>{{ inc }}</li>
+          {% endfor %}
         </ul>
       </div>
     </div>
@@ -477,7 +478,8 @@
   </div>
 </section>
 
-<!-- 8. Guest Voices & Testimonials -->
+<!-- 8. Guest Voices & Testimonials (shown when verified testimonials exist) -->
+{% if testimonials %}
 <section class="section section-alt">
   <div class="container">
     <div class="section-header" data-reveal>
@@ -499,8 +501,10 @@
     </div>
   </div>
 </section>
+{% endif %}
 
-<!-- 9. Partners & Supporters -->
+<!-- 9. Partners & Supporters (shown when verified partners exist) -->
+{% if partners %}
 <section class="section">
   <div class="container">
     <div class="section-header" data-reveal>
@@ -519,6 +523,7 @@
     </div>
   </div>
 </section>
+{% endif %}
 
 <!-- 10. Newsletter & Final CTA -->
 <section class="section section-alt" id="newsletter">
@@ -531,7 +536,7 @@
       </div>
       <div>
         {% if newsletter_status %}
-          <div class="pill pill-emerald" style="margin-bottom: 0.85rem;">You're on the list! Watch your inbox for Accra updates.</div>
+          <div class="pill pill-emerald" style="margin-bottom: 0.85rem;">You're on the list! Watch your inbox for GhanaFest Saskatchewan updates.</div>
         {% endif %}
         <form method="post" action="{{ url('festival:newsletter_subscribe') }}" class="newsletter-form">
           {{ csrf_input }}

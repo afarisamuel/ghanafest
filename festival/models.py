@@ -19,144 +19,171 @@ class SiteSettings(models.Model):
     """Editable global copy, hero, banners, stats, and footer details."""
 
     # Brand & Footer
-    site_name = models.CharField(max_length=80, default='GhanaFest')
+    site_name = models.CharField(max_length=80, default='GhanaFest Saskatchewan')
     brand_badge = models.CharField(max_length=6, default='GF')
-    brand_short_year = models.CharField(max_length=12, default="'26")
+    brand_short_year = models.CharField(max_length=12, default='2027')
+    site_logo = models.ImageField(upload_to='site/', blank=True, null=True)
+    site_logo_path = models.CharField(max_length=255, default='festival/images/ghanafest-logo.jpg')
+    nav_tickets_cta = models.CharField(max_length=40, default='Buy Tickets')
     footer_description = models.TextField(
-        default='Three days of Highlife, Afrobeats, contemporary art, woven Kente craft, and West African culinary heritage at Black Star Square, Accra.'
+        default='GhanaFest Saskatchewan Event Productions Inc. — Three days of Ghanaian culture, African food and music, family activities, and live gospel worship in Regina, Saskatchewan.'
     )
-    venue_name = models.CharField(max_length=140, default='Independence Square, Osu')
-    festival_dates = models.CharField(max_length=100, default='December 18–20, 2026')
-    doors_open_text = models.CharField(max_length=100, default='Doors Open 12:00 PM GMT')
-    contact_email = models.EmailField(default='hello@ghanafest.org')
+    venue_name = models.CharField(max_length=140, default='Regina, Saskatchewan, Canada')
+    festival_dates = models.CharField(max_length=100, default='August 20–22, 2027')
+    doors_open_text = models.CharField(max_length=100, default='Fri–Sun • Three-Day Programme')
+    contact_email = models.EmailField(default='info@ghanafestsask.ca')
     copyright_text = models.CharField(
         max_length=180,
-        default='© 2026 GhanaFest Cultural Collective. Built with Django & Jinja2.',
+        default='© 2027 GhanaFest Saskatchewan Event Productions Inc.',
     )
-    footer_cities = models.CharField(max_length=140, default='Accra • London • New York • Diaspora')
+    footer_cities = models.CharField(max_length=140, default='Regina • Saskatoon • Saskatchewan • Diaspora')
+
+    # Official Social Media & Business WhatsApp
+    facebook_url = models.URLField(blank=True, default='https://facebook.com/ghanafestsask')
+    instagram_url = models.URLField(blank=True, default='https://instagram.com/ghanafestsask')
+    youtube_url = models.URLField(blank=True, default='https://youtube.com/@ghanafestsask')
+    tiktok_url = models.URLField(blank=True, default='https://tiktok.com/@ghanafestsask')
+    whatsapp_url = models.URLField(blank=True, default='https://wa.me/13065550199')
+    whatsapp_display = models.CharField(max_length=40, blank=True, default='+1 (306) 555-0199')
+
+    # Corporate Company Profile
+    company_legal_name = models.CharField(
+        max_length=160,
+        default='GhanaFest Saskatchewan Event Productions Inc.',
+    )
+    company_jurisdiction = models.CharField(
+        max_length=120,
+        default='Incorporated in Saskatchewan, Canada',
+    )
+    company_mission = models.TextField(
+        default='To celebrate Ghanaian heritage and connect African and Saskatchewan communities through culture, food, music, education, and Christian worship.'
+    )
+    company_overview = models.TextField(
+        default='GhanaFest Saskatchewan Event Productions Inc. is the official organizing body behind GhanaFest Saskatchewan 2027 in Regina. We partner with local associations, artisans, vendors, and sponsors to deliver a welcoming, family-friendly cultural festival.'
+    )
 
     # Home Hero
-    hero_eyebrow = models.CharField(max_length=120, default='Dec 18–20, 2026 • Black Star Square, Accra')
-    hero_title_prefix = models.CharField(max_length=100, default='Where')
-    hero_title_accent = models.CharField(max_length=60, default='Highlife')
-    hero_title_suffix = models.CharField(max_length=120, default=', Kente & Future Sound Converge.')
+    hero_eyebrow = models.CharField(max_length=120, default='August 20–22, 2027 • Regina, Saskatchewan')
+    hero_title_prefix = models.CharField(max_length=100, default='GhanaFest')
+    hero_title_accent = models.CharField(max_length=60, default='Saskatchewan')
+    hero_title_suffix = models.CharField(max_length=120, default='')
     hero_lead = models.TextField(
-        default='Three unforgettable days celebrating Ghanaian rhythm, contemporary visual art, handwoven heritage, and open-fire West African gastronomy.'
+        default='Join us in Regina on August 20–22, 2027 for three days of Ghanaian culture, African food and music, family activities, and live gospel worship.'
     )
-    hero_primary_cta = models.CharField(max_length=60, default='Reserve Your Pass')
-    hero_secondary_cta = models.CharField(max_length=60, default='Explore Lineup & Story')
+    hero_primary_cta = models.CharField(max_length=60, default='Explore the Festival')
+    hero_secondary_cta = models.CharField(max_length=60, default='Buy Tickets')
     hero_image = models.ImageField(upload_to='site/', blank=True, null=True)
     hero_image_path = models.CharField(max_length=255, default='festival/images/hero-festival.jpg')
 
-    stat_1_value = models.CharField(max_length=30, default='24+')
-    stat_1_label = models.CharField(max_length=60, default='Live Artists & DJs')
-    stat_2_value = models.CharField(max_length=30, default='4 Stages')
-    stat_2_label = models.CharField(max_length=60, default='Music, Art & Craft')
-    stat_3_value = models.CharField(max_length=30, default='18,000')
-    stat_3_label = models.CharField(max_length=60, default='Expected Guests')
+    stat_1_value = models.CharField(max_length=30, default='Aug 20–22')
+    stat_1_label = models.CharField(max_length=60, default='2027 Festival Dates')
+    stat_2_value = models.CharField(max_length=30, default='3 Days')
+    stat_2_label = models.CharField(max_length=60, default='Culture, Market & Worship')
+    stat_3_value = models.CharField(max_length=30, default='Regina, SK')
+    stat_3_label = models.CharField(max_length=60, default='Host City, Canada')
 
     ticker_items_text = models.TextField(
-        default='Black Star Square Accra\nHighlife & Afrobeats\nKente Weaver Pavilion\nJollof & Suya Courtyard\nDiaspora Homecoming 2026',
+        default='August 20–22, 2027 • Regina, SK\nFriday Cultural Day\nSaturday Family & Market Day\nSunday Worship Concert\nExplore Africa Heritage',
         help_text='One ticker phrase per line.',
     )
 
     # Home Section Headers
-    home_lineup_eyebrow = models.CharField(max_length=80, default='2026 Lineup Preview')
-    home_lineup_title = models.CharField(max_length=120, default='Sounds of the Gold Coast')
+    home_lineup_eyebrow = models.CharField(max_length=80, default='2027 Lineup')
+    home_lineup_title = models.CharField(max_length=120, default='Performers & Announcements')
     home_gallery_eyebrow = models.CharField(max_length=80, default='Visual Archive')
-    home_gallery_title = models.CharField(max_length=120, default='Moments from the Square')
+    home_gallery_title = models.CharField(max_length=120, default='Cultural Highlights')
     home_tickets_eyebrow = models.CharField(max_length=80, default='Festival Passes')
     home_tickets_title = models.CharField(max_length=120, default='Choose Your Experience')
     home_shop_eyebrow = models.CharField(max_length=80, default='Official Merch')
-    home_shop_title = models.CharField(max_length=120, default='Carry the Festival Home')
+    home_shop_title = models.CharField(max_length=120, default='Shop GhanaFest')
 
-    # Home Additional 10 Sections
+    # Home Extended Sections
     home_about_eyebrow = models.CharField(max_length=80, default='Heritage & Vision')
-    home_about_title = models.CharField(max_length=140, default='Three Days Where Accra Meets the Diaspora')
+    home_about_title = models.CharField(max_length=140, default='Three Days Where Ghana Meets Saskatchewan')
     home_about_body = models.TextField(
-        default='GhanaFest is an open-air celebration of contemporary Ghanaian music, royal Kente craftsmanship, visual art, and West African culinary mastery at historic Independence Square.'
+        default='GhanaFest Saskatchewan brings people together in Regina through Ghanaian culture, African heritage, food, music, family activities, and live gospel worship.'
     )
     home_about_cta = models.CharField(max_length=60, default='Read Our Story')
 
     home_pillars_eyebrow = models.CharField(max_length=80, default='Cultural Pillars')
-    home_pillars_title = models.CharField(max_length=120, default='Four Worlds in One Square')
+    home_pillars_title = models.CharField(max_length=120, default='What to Experience')
 
-    home_stages_eyebrow = models.CharField(max_length=80, default='Grounds & Stages')
-    home_stages_title = models.CharField(max_length=120, default='Explore the Four Stages')
+    home_stages_eyebrow = models.CharField(max_length=80, default='Venue & Zones')
+    home_stages_title = models.CharField(max_length=120, default='Festival Zones in Regina')
 
-    home_schedule_eyebrow = models.CharField(max_length=80, default='Weekend Flow')
-    home_schedule_title = models.CharField(max_length=120, default='3-Day Festival Highlights')
+    home_schedule_eyebrow = models.CharField(max_length=80, default='Three-Day Programme')
+    home_schedule_title = models.CharField(max_length=120, default='Three Days of GhanaFest')
 
     home_culinary_eyebrow = models.CharField(max_length=80, default='Culinary Courtyard')
-    home_culinary_title = models.CharField(max_length=120, default='Taste the Fire & Spice')
+    home_culinary_title = models.CharField(max_length=120, default='African Food & Market Flavours')
     home_culinary_body = models.TextField(
-        default='From wood-fired party jollof and spiced kelewele to chilled palm wine tastings, over twenty chefs and street-food legends host live tastings all weekend.'
+        default='Meet local food vendors on Saturday Family & Market Day and enjoy authentic Ghanaian and African dishes, pastries, and refreshing drinks.'
     )
     home_culinary_image = models.ImageField(upload_to='site/', blank=True, null=True)
     home_culinary_image_path = models.CharField(max_length=255, default='festival/images/gallery-food.jpg')
 
-    home_workshops_eyebrow = models.CharField(max_length=80, default='Craft & Dialogues')
-    home_workshops_title = models.CharField(max_length=120, default='Hands-On Workshops & Talks')
+    home_workshops_eyebrow = models.CharField(max_length=80, default='Community & Culture')
+    home_workshops_title = models.CharField(max_length=120, default='Activities & Engagement')
 
-    home_impact_eyebrow = models.CharField(max_length=80, default='Community Impact')
-    home_impact_title = models.CharField(max_length=120, default='Built With Local Creators')
-    impact_1_value = models.CharField(max_length=30, default='120+')
-    impact_1_label = models.CharField(max_length=80, default='Ghanaian Artisans & Vendors')
-    impact_2_value = models.CharField(max_length=30, default='32')
-    impact_2_label = models.CharField(max_length=80, default='Diaspora Cities Represented')
-    impact_3_value = models.CharField(max_length=30, default='100%')
-    impact_3_label = models.CharField(max_length=80, default='Compostable Food Ware')
-    impact_4_value = models.CharField(max_length=30, default='$50K')
-    impact_4_label = models.CharField(max_length=80, default='Youth Creative Micro-Grants')
+    home_impact_eyebrow = models.CharField(max_length=80, default='2027 Overview')
+    home_impact_title = models.CharField(max_length=120, default='Planned Festival Highlights')
+    impact_1_value = models.CharField(max_length=30, default='Aug 20–22')
+    impact_1_label = models.CharField(max_length=80, default='2027 Dates in Regina')
+    impact_2_value = models.CharField(max_length=30, default='3 Days')
+    impact_2_label = models.CharField(max_length=80, default='Culture, Market & Worship')
+    impact_3_value = models.CharField(max_length=30, default='4 Sites')
+    impact_3_label = models.CharField(max_length=80, default='Explore Africa Profiles')
+    impact_4_value = models.CharField(max_length=30, default='CAD $40+')
+    impact_4_label = models.CharField(max_length=80, default='Sunday Worship Concert')
 
-    home_testimonials_eyebrow = models.CharField(max_length=80, default='Guest Voices')
-    home_testimonials_title = models.CharField(max_length=120, default='Words from the Crowd')
+    home_testimonials_eyebrow = models.CharField(max_length=80, default='Community Voices')
+    home_testimonials_title = models.CharField(max_length=120, default='Words from Our Community')
 
-    home_partners_eyebrow = models.CharField(max_length=80, default='Cultural Collective')
-    home_partners_title = models.CharField(max_length=120, default='Partners & Supporters')
+    home_partners_eyebrow = models.CharField(max_length=80, default='Partners & Sponsors')
+    home_partners_title = models.CharField(max_length=120, default='Confirmed Partners')
 
     home_newsletter_eyebrow = models.CharField(max_length=80, default='Stay in the Loop')
-    home_newsletter_title = models.CharField(max_length=120, default='Get Lineup Drops & Travel Guides')
+    home_newsletter_title = models.CharField(max_length=120, default='Get Ticket & Programme Updates')
     home_newsletter_subtitle = models.TextField(
-        default='Join our mailing list for set times, Accra hotel partners, and early-bird pass alerts.'
+        default='Join our mailing list for 2027 schedule announcements, Regina visitor updates, and ticket alerts.'
     )
 
-    home_final_cta_eyebrow = models.CharField(max_length=80, default='December 18–20, 2026')
-    home_final_cta_title = models.CharField(max_length=140, default='Meet Us Under the Black Star.')
+    home_final_cta_eyebrow = models.CharField(max_length=80, default='August 20–22, 2027 • Regina, SK')
+    home_final_cta_title = models.CharField(max_length=140, default='Celebrate GhanaFest Saskatchewan 2027.')
     home_final_cta_subtitle = models.TextField(
-        default='Passes are limited by venue capacity. Lock in your weekend wristband or explore official merch today.'
+        default='Join us in Regina for three days of Ghanaian culture, family market activities, and live gospel worship.'
     )
 
     # About Page
-    about_banner_eyebrow = models.CharField(max_length=80, default='Our Story & Cultural Pillars')
-    about_banner_title = models.CharField(max_length=160, default='A Homecoming Built on Rhythm, Craft & Community.')
+    about_banner_eyebrow = models.CharField(max_length=80, default='Our Story & Company Profile')
+    about_banner_title = models.CharField(max_length=160, default='GhanaFest Saskatchewan Event Productions Inc.')
     about_banner_subtitle = models.TextField(
-        default='Born in Accra and shaped by the global Ghanaian diaspora, GhanaFest brings together master weavers, Highlife legends, contemporary visual artists, and culinary innovators for three sunlit days and electric nights.'
+        default='GhanaFest Saskatchewan brings people together through Ghanaian culture, African heritage and community celebration in Regina, Saskatchewan.'
     )
-    about_story_eyebrow = models.CharField(max_length=80, default='Four Pillars')
-    about_story_title = models.CharField(max_length=140, default='More Than a Music Festival')
+    about_story_eyebrow = models.CharField(max_length=80, default='Company Profile & Mission')
+    about_story_title = models.CharField(max_length=140, default='Connecting Communities in Saskatchewan')
     about_story_body = models.TextField(
-        default='Every corner of Independence Square is curated as a living exhibition. Between main-stage sets, guests explore live Bonwire Kente looms, sample regional dishes from Kumasi to Tamale, and join artist talks under the palms.'
+        default='Our festival in Regina creates space for families, artists, African community associations, local businesses, and churches to connect through culture, food, music, and worship.'
     )
     about_story_image = models.ImageField(upload_to='site/', blank=True, null=True)
     about_story_image_path = models.CharField(max_length=255, default='festival/images/gallery-art.jpg')
-    about_lineup_eyebrow = models.CharField(max_length=80, default='2026 Schedule')
-    about_lineup_title = models.CharField(max_length=120, default='Full Festival Lineup')
+    about_lineup_eyebrow = models.CharField(max_length=80, default='2027 Programme')
+    about_lineup_title = models.CharField(max_length=120, default='Performer Announcements')
     about_lineup_subtitle = models.TextField(
-        default='Filter performances by festival day across the Black Star Main Stage, Palm Grove, and Cultural Pavilion.'
+        default='Confirmed artists and stage times for August 20–22, 2027 will be published here as they are approved.'
     )
     about_faq_eyebrow = models.CharField(max_length=80, default='Visitor Info')
     about_faq_title = models.CharField(max_length=120, default='Frequently Asked Questions')
 
     # Gallery Page
     gallery_banner_eyebrow = models.CharField(max_length=80, default='Visual Archive')
-    gallery_banner_title = models.CharField(max_length=140, default='Captured in Gold & Motion.')
+    gallery_banner_title = models.CharField(max_length=140, default='Culture, Craft & Heritage.')
     gallery_banner_subtitle = models.TextField(
-        default='Explore stage performances, handwoven textile exhibitions, culinary tables, and crowd energy from across GhanaFest. Click any frame to open the lightbox.'
+        default='Explore cultural drumming, handwoven textiles, African culinary traditions, and heritage highlights. Click any frame to open the lightbox.'
     )
 
     # Tickets Page
-    tickets_banner_eyebrow = models.CharField(max_length=80, default='Dec 18–20, 2026 • Accra')
+    tickets_banner_eyebrow = models.CharField(max_length=80, default='August 20–22, 2027 • Regina, SK')
     tickets_banner_title = models.CharField(max_length=140, default='Reserve Your Festival Pass.')
     tickets_banner_subtitle = models.TextField(
         default='Select a pass tier below to update your booking summary in real time and receive your instant digital pass.'
@@ -227,6 +254,73 @@ class SiteSettings(models.Model):
     visa_section_note = models.CharField(max_length=160, default='Invitation letters do not guarantee visa approval.')
     visa_admin_fee_cad = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal('50.00'))
     hospitality_package_price_cad = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal('1000.00'))
+    hospitality_inclusions_text = models.TextField(
+        default=(
+            'Official event invitation letter\n'
+            'Three-day festival access\n'
+            'VIP gospel concert ticket\n'
+            'Four nights of shared accommodation\n'
+            'Airport pickup and drop-off\n'
+            'Regina sightseeing tour\n'
+            'GhanaFest branded jersey\n'
+            'Festival souvenir package'
+        ),
+        help_text='One inclusion per line.',
+    )
+    visa_steps_text = models.TextField(
+        default=(
+            'Complete international attendee registration\n'
+            'Submit required information and passport biodata document\n'
+            'Pay the administrative processing fee or hospitality package\n'
+            'GhanaFest team reviews and verifies the application\n'
+            'Approved invitation letter is sent by email'
+        ),
+        help_text='One processing step per line.',
+    )
+    visa_disclaimer_text = models.TextField(
+        default=(
+            'GhanaFest Saskatchewan Event Productions Inc. issues event invitation letters to eligible international attendees for the purpose of attending GhanaFest Saskatchewan.\n\n'
+            'The administrative processing fee does not constitute a visa application fee or guarantee the issuance of a Canadian visa. All visa decisions are made exclusively by Immigration, Refugees and Citizenship Canada (IRCC).\n\n'
+            'Applicants are responsible for their visa applications, travel arrangements, accommodation and other associated expenses. Invitation letters are subject to verification and approval by the GhanaFest organizing team.'
+        )
+    )
+
+    # Festival 2027, Explore Africa, Visit, Get Involved, Sponsorship, Associations & Contact Banners
+    festival_banner_eyebrow = models.CharField(max_length=100, default='August 20–22, 2027 • Regina, Saskatchewan')
+    festival_banner_title = models.CharField(max_length=140, default='Three Days of GhanaFest 2027.')
+    festival_banner_subtitle = models.TextField(
+        default='Friday Cultural Day, Saturday Family & Market Day, and Sunday Worship Concert — explore the planned three-day programme and admission details.'
+    )
+    explore_banner_eyebrow = models.CharField(max_length=100, default='Heritage & History')
+    explore_banner_title = models.CharField(max_length=140, default='Explore Africa.')
+    explore_banner_subtitle = models.TextField(
+        default='GhanaFest begins with Ghana and opens a window onto the wider African continent. From Atlantic coastal towns to the Ethiopian highlands, these places tell stories of faith, trade, architecture, and remembrance.'
+    )
+    visit_banner_eyebrow = models.CharField(max_length=100, default='August 20–22, 2027 • Regina, Saskatchewan')
+    visit_banner_title = models.CharField(max_length=140, default='Plan Your Visit.')
+    visit_banner_subtitle = models.TextField(
+        default='Everything you need for a welcoming, family-friendly weekend in Regina: directions, parking, transit, accessibility, and local stays.'
+    )
+    get_involved_banner_eyebrow = models.CharField(max_length=100, default='Vendors • Sponsors • Volunteers • Performers')
+    get_involved_banner_title = models.CharField(max_length=140, default='Get Involved in GhanaFest 2027.')
+    get_involved_banner_subtitle = models.TextField(
+        default='Join food and craft vendors, community sponsors, volunteers, and performing artists bringing Ghanaian and African heritage to Saskatchewan.'
+    )
+    sponsorship_banner_eyebrow = models.CharField(max_length=100, default='August 20–22, 2027 • Regina, Saskatchewan')
+    sponsorship_banner_title = models.CharField(max_length=140, default='Sponsor GhanaFest Saskatchewan 2027.')
+    sponsorship_banner_subtitle = models.TextField(
+        default='Align your organization with Regina’s celebration of Ghanaian culture, African heritage, family market activities, and live gospel worship.'
+    )
+    associations_banner_eyebrow = models.CharField(max_length=100, default='August 20–22, 2027 • Regina, Saskatchewan')
+    associations_banner_title = models.CharField(max_length=140, default='African Community Association Registration.')
+    associations_banner_subtitle = models.TextField(
+        default='GhanaFest Saskatchewan welcomes African cultural associations across Saskatchewan and Canada to participate in showcases, flag ceremonies, and community booths.'
+    )
+    contact_banner_eyebrow = models.CharField(max_length=100, default='Official Support & Routing')
+    contact_banner_title = models.CharField(max_length=140, default='Contact GhanaFest Saskatchewan.')
+    contact_banner_subtitle = models.TextField(
+        default='Reach the right coordinator for ticket help, store orders, media accreditation, or general festival support.'
+    )
 
     class Meta:
         verbose_name = 'Site Settings'
@@ -270,6 +364,20 @@ class SiteSettings(models.Model):
         if self.culture_video:
             return self.culture_video.url
         return static(self.culture_video_path) if self.culture_video_path else ''
+
+    @property
+    def site_logo_url(self):
+        if self.site_logo:
+            return self.site_logo.url
+        return static(self.site_logo_path)
+
+    @property
+    def hospitality_inclusions_list(self):
+        return [line.strip() for line in self.hospitality_inclusions_text.splitlines() if line.strip()]
+
+    @property
+    def visa_steps_list(self):
+        return [line.strip() for line in self.visa_steps_text.splitlines() if line.strip()]
 
     def __str__(self):
         return f"{self.site_name} Settings"
@@ -379,6 +487,7 @@ class TicketTier(models.Model):
     perks_text = models.TextField(help_text='One perk per line')
     remaining_qty = models.PositiveIntegerField(default=250)
     is_featured = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -457,6 +566,13 @@ class Product(models.Model):
         ('souvenirs', 'Souvenirs'),
     ]
 
+    STOCK_STATUS_CHOICES = [
+        ('in_stock', 'In Stock'),
+        ('pre_order', 'Pre-Order (Stock Pending)'),
+        ('coming_soon', 'Coming Soon'),
+        ('out_of_stock', 'Out of Stock'),
+    ]
+
     name = models.CharField(max_length=140)
     slug = models.SlugField(unique=True)
     sku = models.CharField(max_length=40, blank=True)
@@ -469,7 +585,9 @@ class Product(models.Model):
     image = models.ImageField(upload_to='products/', blank=True, null=True)
     image_path = models.CharField(max_length=255, blank=True)
     stock = models.PositiveIntegerField(default=50)
+    stock_status = models.CharField(max_length=20, choices=STOCK_STATUS_CHOICES, default='pre_order')
     is_featured = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -894,3 +1012,79 @@ class VisaInvitationRequest(models.Model):
 
     def __str__(self):
         return f"{self.request_code} — {self.full_name} ({self.get_package_type_display()})"
+
+
+class SponsorshipTier(models.Model):
+    """Editable sponsorship packages displayed on /sponsorship/."""
+
+    name = models.CharField(max_length=120)
+    slug = models.SlugField(unique=True)
+    contribution_cad = models.DecimalField(max_digits=10, decimal_places=2)
+    badge = models.CharField(max_length=40, blank=True)
+    summary = models.TextField()
+    benefits_text = models.TextField(help_text='One benefit per line')
+    is_featured = models.BooleanField(default=False)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', '-contribution_cad']
+
+    @property
+    def benefits_list(self):
+        return [line.strip() for line in self.benefits_text.splitlines() if line.strip()]
+
+    def __str__(self):
+        return f"{self.name} (CAD ${self.contribution_cad})"
+
+
+class AssociationRegistration(models.Model):
+    """African community association registration for GhanaFest Saskatchewan."""
+
+    PARTICIPATION_CHOICES = [
+        ('cultural_showcase', 'Cultural Dance / Music Showcase'),
+        ('booth_market', 'Community Info / Food / Craft Booth'),
+        ('parade_flags', 'Flag Ceremony & Community Parade'),
+        ('general_partner', 'General Community Partnership'),
+    ]
+
+    association_name = models.CharField(max_length=160)
+    heritage_country = models.CharField(max_length=100, help_text='Country or region represented')
+    contact_name = models.CharField(max_length=140)
+    email = models.EmailField()
+    phone = models.CharField(max_length=40)
+    city_province = models.CharField(max_length=120, default='Regina, SK')
+    member_count = models.PositiveIntegerField(default=25)
+    participation_type = models.CharField(max_length=30, choices=PARTICIPATION_CHOICES, default='cultural_showcase')
+    notes = models.TextField(blank=True)
+    is_approved = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Association Registration'
+        verbose_name_plural = 'Association Registrations'
+
+    def __str__(self):
+        return f"{self.association_name} ({self.heritage_country})"
+
+
+class VisitGuideCard(models.Model):
+    """Editable visitor guide cards displayed on /visit/."""
+
+    BADGE_STYLE_CHOICES = [
+        ('default', 'Default Green'),
+        ('emerald', 'Emerald'),
+        ('terracotta', 'Terracotta'),
+    ]
+
+    badge = models.CharField(max_length=60)
+    badge_style = models.CharField(max_length=20, choices=BADGE_STYLE_CHOICES, default='default')
+    title = models.CharField(max_length=120)
+    description = models.TextField()
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return self.title

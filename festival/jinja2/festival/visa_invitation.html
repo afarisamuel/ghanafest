@@ -70,25 +70,18 @@
           <div class="tier-price" style="color: var(--bg-green);">{{ site.hospitality_package_price_cad|currency }}</div>
         </div>
         <ul class="tier-perks">
-          <li>Official event invitation letter</li>
-          <li>Three-day festival access</li>
-          <li>VIP gospel concert ticket</li>
-          <li>Four nights of shared accommodation</li>
-          <li>Airport pickup and drop-off</li>
-          <li>Regina sightseeing tour</li>
-          <li>GhanaFest branded jersey</li>
-          <li>Festival souvenir package</li>
+          {% for inc in site.hospitality_inclusions_list %}
+            <li>{{ inc }}</li>
+          {% endfor %}
         </ul>
       </div>
 
       <div class="card card-body">
         <span class="pill">Processing Steps</span>
         <ol style="margin: 0.85rem 0 0; padding-left: 1.2rem; color: var(--text-muted); display: grid; gap: 0.4rem; font-size: 0.92rem;">
-          <li>Complete international attendee registration</li>
-          <li>Submit required information and passport biodata document</li>
-          <li>Pay the administrative processing fee or hospitality package</li>
-          <li>GhanaFest team reviews and verifies the application</li>
-          <li>Approved invitation letter is sent by email</li>
+          {% for step in site.visa_steps_list %}
+            <li>{{ step }}</li>
+          {% endfor %}
         </ol>
       </div>
     </div>
@@ -186,11 +179,9 @@
           <input type="text" name="ticket_reference" id="ticket_reference" placeholder="GF-TIX-XXXXXXXX (optional)">
         </div>
 
-        <div class="disclaimer-box">
-          <strong>Important Disclaimer:</strong><br>
-          GhanaFest Saskatchewan Event Productions Inc. issues event invitation letters to eligible international attendees for the purpose of attending GhanaFest Saskatchewan.<br><br>
-          The administrative processing fee does not constitute a visa application fee or guarantee the issuance of a Canadian visa. All visa decisions are made exclusively by Immigration, Refugees and Citizenship Canada (IRCC).<br><br>
-          Applicants are responsible for their visa applications, travel arrangements, accommodation and other associated expenses. Invitation letters are subject to verification and approval by the GhanaFest organizing team.
+        <div class="disclaimer-box" style="white-space: pre-line;">
+          <strong>Important Disclaimer:</strong>
+          {{ site.visa_disclaimer_text }}
         </div>
 
         <label style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.86rem; cursor:pointer;">

@@ -5,9 +5,9 @@
 {% block content %}
 <section class="page-banner">
   <div class="container">
-    <span class="eyebrow">August 2027 • Regina, Saskatchewan</span>
-    <h1>Get Involved in GhanaFest 2027.</h1>
-    <p>Join food and craft vendors, community sponsors, volunteers, and performing artists bringing Ghanaian and African heritage to Saskatchewan.</p>
+    <span class="eyebrow">{{ site.get_involved_banner_eyebrow }}</span>
+    <h1>{{ site.get_involved_banner_title }}</h1>
+    <p>{{ site.get_involved_banner_subtitle }}</p>
   </div>
 </section>
 
@@ -47,13 +47,15 @@
         <div class="select-card" data-sync-select="role" data-sync-value="sponsor">
           <span class="pill pill-emerald">Community Partner</span>
           <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0.65rem 0 0.35rem;">Sponsors</h3>
-          <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Support main-stage programming, family activities, and cultural education with brand visibility across Regina.</p>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0 0 0.6rem;">Support main-stage programming, family activities, and cultural education with brand visibility across Regina.</p>
+          <a href="{{ url('festival:sponsorship') }}" style="font-size:0.84rem; font-weight:600; text-decoration:underline; color:var(--bg-green);">View Sponsorship Tiers →</a>
         </div>
 
         <div class="select-card" data-sync-select="role" data-sync-value="volunteer">
           <span class="pill pill-terracotta">Festival Crew</span>
-          <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0.65rem 0 0.35rem;">Volunteers</h3>
-          <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Help with guest welcome, gate QR check-in, stage hospitality, and family zone coordination.</p>
+          <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0.65rem 0 0.35rem;">Volunteers &amp; Associations</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0 0 0.6rem;">Help with guest welcome, gate QR check-in, or register your African community association.</p>
+          <a href="{{ url('festival:associations') }}" style="font-size:0.84rem; font-weight:600; text-decoration:underline; color:var(--bg-green);">Association Registration →</a>
         </div>
 
         <div class="select-card" data-sync-select="role" data-sync-value="performer">

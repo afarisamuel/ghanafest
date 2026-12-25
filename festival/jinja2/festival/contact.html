@@ -5,9 +5,9 @@
 {% block content %}
 <section class="page-banner">
   <div class="container">
-    <span class="eyebrow">Official Support &amp; Routing</span>
-    <h1>Contact GhanaFest Saskatchewan.</h1>
-    <p>Reach the right coordinator for ticket help, store orders, media accreditation, or general festival support.</p>
+    <span class="eyebrow">{{ site.contact_banner_eyebrow }}</span>
+    <h1>{{ site.contact_banner_title }}</h1>
+    <p>{{ site.contact_banner_subtitle }}</p>
   </div>
 </section>
 
@@ -62,6 +62,19 @@
           <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Community partnerships, schedule questions, and general festival enquiries.</p>
         </div>
       </div>
+
+      <article class="card card-body">
+        <span class="pill pill-emerald">Official Channels</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 0.6rem 0 0.35rem;">Business WhatsApp &amp; Social Media</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0 0 0.9rem;">{{ site.company_legal_name }} • {{ site.venue_name }}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.55rem;">
+          {% if site.whatsapp_url %}<a href="{{ site.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">WhatsApp: {{ site.whatsapp_display }}</a>{% endif %}
+          {% if site.facebook_url %}<a href="{{ site.facebook_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Facebook</a>{% endif %}
+          {% if site.instagram_url %}<a href="{{ site.instagram_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Instagram</a>{% endif %}
+          {% if site.youtube_url %}<a href="{{ site.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">YouTube</a>{% endif %}
+          {% if site.tiktok_url %}<a href="{{ site.tiktok_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">TikTok</a>{% endif %}
+        </div>
+      </article>
     </div>
 
     <aside class="panel-box">

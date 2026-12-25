@@ -6,9 +6,9 @@
 <section class="page-banner">
   <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1.5rem;">
     <div>
-      <span class="eyebrow">{{ site.festival_dates }} • {{ site.venue_name }}</span>
-      <h1>Three Days of GhanaFest 2027.</h1>
-      <p>Friday Cultural Day, Saturday Family &amp; Market Day, and Sunday Worship Concert — explore times, venues, admission details, and approved performers.</p>
+      <span class="eyebrow">{{ site.festival_banner_eyebrow }}</span>
+      <h1>{{ site.festival_banner_title }}</h1>
+      <p>{{ site.festival_banner_subtitle }}</p>
     </div>
     <a href="{{ url('festival:tickets') }}" class="btn btn-primary">Buy Tickets →</a>
   </div>
@@ -79,6 +79,7 @@
       {% endfor %}
     </div>
 
+    {% if artists %}
     <div class="grid-3">
       {% for artist in artists %}
       <article class="card artist-card" data-reveal>
@@ -92,6 +93,14 @@
       </article>
       {% endfor %}
     </div>
+    {% else %}
+    <div class="card card-body" style="text-align:center; padding: 2.25rem;">
+      <span class="pill">August 20–22, 2027</span>
+      <h3 style="font-family: var(--font-display); font-size: 1.45rem; margin: 0.75rem 0 0.4rem;">Approved Performers &amp; Venue Details Coming Soon</h3>
+      <p style="margin: 0 auto 1.1rem; max-width: 560px; color: var(--text-muted);">Confirmed artists, stage names, and exact door times for Regina will be published here once approved.</p>
+      <a href="{{ url('festival:get_involved') }}" class="btn btn-outline btn-sm">Apply as a Performer →</a>
+    </div>
+    {% endif %}
   </div>
 </section>
 

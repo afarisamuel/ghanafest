@@ -1,0 +1,146 @@
+{% extends 'festival/base.html' %}
+
+{% block title %}African Community Association Registration — GhanaFest Saskatchewan 2027{% endblock %}
+{% block meta_description %}Register your African community association for cultural showcases, flag ceremonies, or booths at GhanaFest Saskatchewan 2027.{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">{{ site.associations_banner_eyebrow }}</span>
+    <h1>{{ site.associations_banner_title }}</h1>
+    <p>{{ site.associations_banner_subtitle }}</p>
+  </div>
+</section>
+
+<div class="info-strip">
+  <div class="container info-strip-grid">
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Cultural Showcases</strong> — Traditional music &amp; dance</span>
+    </div>
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Flag Ceremony</strong> — Represent your nation in Regina</span>
+    </div>
+    <div class="info-strip-item">
+      <span class="store-perk-dot"></span>
+      <span><strong>Community Booths</strong> — Outreach, food &amp; crafts</span>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container tickets-layout">
+    <div style="display: grid; gap: 1.25rem;">
+      <div>
+        <span class="eyebrow">Community Participation</span>
+        <h2 style="font-family: var(--font-display); font-size: 2rem; margin: 0.6rem 0 0.3rem;">Ways Your Association Can Join</h2>
+        <p style="color: var(--text-muted); margin: 0;">Complete the registration form to connect with our community coordination team for August 20–22, 2027.</p>
+      </div>
+
+      <div class="grid-2" style="gap: 1rem;">
+        <article class="card card-body">
+          <span class="pill">Friday &amp; Saturday</span>
+          <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin: 0.6rem 0 0.3rem;">Cultural Showcase</h3>
+          <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">Present traditional drumming, dance, fashion, or storytelling from your community.</p>
+        </article>
+        <article class="card card-body">
+          <span class="pill pill-emerald">Opening Ceremony</span>
+          <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin: 0.6rem 0 0.3rem;">Parade &amp; Flag Ceremony</h3>
+          <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">Carry your association banner and national flag in our welcoming community procession.</p>
+        </article>
+        <article class="card card-body">
+          <span class="pill pill-terracotta">Saturday Market</span>
+          <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin: 0.6rem 0 0.3rem;">Association Booth</h3>
+          <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">Host an information, craft, or cultural heritage booth during Saturday Family &amp; Market Day.</p>
+        </article>
+        <article class="card card-body">
+          <span class="pill">Network</span>
+          <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin: 0.6rem 0 0.3rem;">Community Collaboration</h3>
+          <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">Coordinate group attendance, volunteer teams, and youth programming across Saskatchewan.</p>
+        </article>
+      </div>
+
+      {% if approved_associations %}
+      <div style="margin-top: 1rem;">
+        <h3 style="font-family: var(--font-display); font-size: 1.45rem; margin: 0 0 0.85rem;">Registered Associations</h3>
+        <div class="grid-2" style="gap: 0.85rem;">
+          {% for assoc in approved_associations %}
+          <div class="card card-body">
+            <span class="pill pill-emerald">{{ assoc.heritage_country }}</span>
+            <strong style="display:block; margin-top:0.5rem;">{{ assoc.association_name }}</strong>
+            <span style="font-size:0.84rem; color:var(--text-muted);">{{ assoc.city_province }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <aside class="panel-box">
+      <span class="pill" style="margin-bottom: 0.6rem;">Association Form</span>
+      <h2 style="font-family: var(--font-display); font-size: 1.55rem; margin: 0 0 1.1rem;">Register Your Association</h2>
+
+      {% if submitted_name %}
+        <div class="pill pill-emerald" style="margin-bottom: 1rem;">Thank you! {{ submitted_name }} has been registered for review.</div>
+      {% endif %}
+      {% if error_message %}
+        <div class="alert-error">{{ error_message }}</div>
+      {% endif %}
+
+      <form method="post" action="{{ url('festival:associations') }}" class="form-grid">
+        {{ csrf_input }}
+        <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true">
+
+        <div class="field">
+          <label for="association_name">Association Name</label>
+          <input type="text" name="association_name" id="association_name" placeholder="e.g. Ghanaian Association of Regina" required>
+        </div>
+        <div class="grid-2" style="gap: 0.85rem;">
+          <div class="field">
+            <label for="heritage_country">Country / Heritage</label>
+            <input type="text" name="heritage_country" id="heritage_country" placeholder="Ghana" required>
+          </div>
+          <div class="field">
+            <label for="city_province">City / Province</label>
+            <input type="text" name="city_province" id="city_province" value="Regina, SK" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="contact_name">Primary Contact Person</label>
+          <input type="text" name="contact_name" id="contact_name" required>
+        </div>
+        <div class="grid-2" style="gap: 0.85rem;">
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input type="email" name="email" id="email" required>
+          </div>
+          <div class="field">
+            <label for="phone">Phone Number</label>
+            <input type="tel" name="phone" id="phone" required>
+          </div>
+        </div>
+        <div class="grid-2" style="gap: 0.85rem;">
+          <div class="field">
+            <label for="participation_type">Participation Track</label>
+            <select name="participation_type" id="participation_type">
+              {% for key, label in participation_choices %}
+                <option value="{{ key }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="member_count">Approx. Members</label>
+            <input type="number" name="member_count" id="member_count" min="1" value="25">
+          </div>
+        </div>
+        <div class="field">
+          <label for="notes">Notes / Cultural Showcase Details</label>
+          <textarea name="notes" id="notes" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Submit Association Registration</button>
+      </form>
+    </aside>
+  </div>
+</section>
+{% endblock %}

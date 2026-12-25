@@ -11,6 +11,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .models import (
+    AssociationRegistration,
     ContactMessage,
     CulturalPillar,
     FAQItem,
@@ -24,6 +25,7 @@ from .models import (
     TicketPass,
     TicketTier,
     VisaInvitationRequest,
+    VisitGuideCard,
 )
 from .emails import send_visa_approved_email
 from .payments import refund_order
@@ -43,6 +45,9 @@ class FestivalPagesAndFlowsTests(TestCase):
             reverse('festival:heritage_detail', kwargs={'slug': 'cape-coast-castle'}),
             reverse('festival:visit'),
             reverse('festival:visa_invitation'),
+            reverse('festival:sponsorship'),
+            reverse('festival:associations'),
+            reverse('festival:company_profile'),
             reverse('festival:get_involved'),
             reverse('festival:contact'),
             reverse('festival:gallery'),
@@ -158,10 +163,13 @@ class FestivalPagesAndFlowsTests(TestCase):
     def test_home_extended_sections_and_newsletter(self):
         home_res = self.client.get(reverse('festival:home'))
         self.assertEqual(HeroSlide.objects.filter(is_active=True).count(), 5)
-        self.assertContains(home_res, 'Black Star Main Stage')
-        self.assertContains(home_res, 'Firewood Party Jollof')
-        self.assertContains(home_res, 'Bonwire Kente Weaving')
-        self.assertContains(home_res, 'Accra Arts Council')
+        self.assertContains(home_res, 'August 20–22, 2027')
+        self.assertContains(home_res, 'Cultural Day')
+        self.assertContains(home_res, 'Family &amp; Market Day')
+        self.assertContains(home_res, 'Worship Concert')
+        self.assertNotContains(home_res, 'Independence Square')
+        self.assertNotContains(home_res, 'Black Star Square')
+        self.assertNotContains(home_res, 'Kojo Antwi')
 
         sub_res = self.client.post(
             reverse('festival:newsletter_subscribe'),
@@ -365,7 +373,7 @@ class FestivalPagesAndFlowsTests(TestCase):
 
         pol_res = self.client.get(reverse('festival:policy_detail', kwargs={'slug': 'ticket-policy'}))
         self.assertEqual(pol_res.status_code, 200)
-        self.assertContains(pol_res, 'Ticket Policy')
+        self.assertContains(pol_res, 'Ticket, Hospitality &amp; Refund Policy')
 
     def test_stock_decrement_ticket_hold_honeypot_and_favicon(self):
         # Product stock decrement & refund restore
@@ -553,6 +561,64 @@ class FestivalPagesAndFlowsTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(len(mail.outbox[0].attachments), 1)
         self.assertTrue(mail.outbox[0].attachments[0][0].endswith('.pdf'))
+
+    def test_sponsorship_associations_company_profile_social_and_stock_labels(self):
+        # Sponsorship submission
+        sp_res = self.client.post(
+            reverse('festival:sponsorship'),
+            {
+                'tier_name': 'Title Cultural Patron',
+                'organization': 'SaskTel Community',
+                'full_name': 'Kwabena Mensah',
+                'email': 'kwabena@sasktel.example',
+                'message': 'Interested in Title Patronship for August 2027.',
+            },
+        )
+        self.assertEqual(sp_res.status_code, 200)
+        self.assertContains(sp_res, 'sponsorship enquiry has been sent')
+
+        # Association registration
+        assoc_res = self.client.post(
+            reverse('festival:associations'),
+            {
+                'association_name': 'Ghanaian Association of Regina',
+                'heritage_country': 'Ghana',
+                'city_province': 'Regina, SK',
+                'contact_name': 'Akosua Boateng',
+                'email': 'akosua@gar.example',
+                'phone': '+13065550123',
+                'participation_type': 'cultural_showcase',
+                'member_count': '45',
+                'notes': 'Traditional dance group.',
+            },
+        )
+        self.assertEqual(assoc_res.status_code, 200)
+        self.assertContains(assoc_res, 'Ghanaian Association of Regina has been registered')
+        self.assertTrue(AssociationRegistration.objects.filter(association_name='Ghanaian Association of Regina').exists())
+
+        # Company profile & Social/WhatsApp links
+        cp_res = self.client.get(reverse('festival:company_profile'))
+        self.assertEqual(cp_res.status_code, 200)
+        self.assertContains(cp_res, 'GhanaFest Saskatchewan Event Productions Inc.')
+        self.assertContains(cp_res, 'https://wa.me/13065550199')
+
+        # Expanded store & unconfirmed stock status labels
+        store_res = self.client.get(reverse('festival:store'))
+        self.assertEqual(Product.objects.count(), 8)
+        self.assertContains(store_res, 'Pre-Order (Stock Pending)')
+        self.assertContains(store_res, 'Coming Soon')
+
+        # Admin-editable VisitGuideCard & page banners
+        site = SiteSettings.load()
+        site.visit_banner_title = 'Custom Admin Visit Title'
+        site.nav_tickets_cta = 'Passes 2027'
+        site.save()
+        VisitGuideCard.objects.create(badge='Custom', title='Shuttle Info', description='Downtown shuttle.', order=99)
+
+        visit_res = self.client.get(reverse('festival:visit'))
+        self.assertContains(visit_res, 'Custom Admin Visit Title')
+        self.assertContains(visit_res, 'Passes 2027')
+        self.assertContains(visit_res, 'Shuttle Info')
 
     @override_settings(STRIPE_SECRET_KEY='sk_test_mock', STRIPE_WEBHOOK_SECRET='whsec_mock')
     @patch('festival.payments.stripe.Webhook.construct_event')

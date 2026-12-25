@@ -17,6 +17,7 @@ from .security import is_honeypot_triggered, is_rate_limited
 from .emails import (
     route_contact_message_email,
     route_involvement_inquiry_email,
+    send_association_registration_email,
     send_shop_confirmation_email,
     send_ticket_confirmation_email,
     send_visa_request_confirmation_email,
@@ -33,6 +34,7 @@ from .payments import (
 from .pdf_letters import generate_visa_invitation_pdf
 from .models import (
     Artist,
+    AssociationRegistration,
     ContactMessage,
     CulinaryItem,
     CulturalPillar,
@@ -50,11 +52,13 @@ from .models import (
     ShopOrder,
     ShopOrderItem,
     SiteSettings,
+    SponsorshipTier,
     Testimonial,
     TicketOrder,
     TicketPass,
     TicketTier,
     VisaInvitationRequest,
+    VisitGuideCard,
     Workshop,
 )
 
@@ -79,8 +83,8 @@ def home(request):
         'hero_slides': HeroSlide.objects.filter(is_active=True)[:5],
         'headliners': Artist.objects.filter(is_headliner=True)[:4],
         'gallery_highlights': GalleryItem.objects.filter(featured=True)[:4],
-        'ticket_tiers': TicketTier.objects.all()[:3],
-        'featured_products': Product.objects.filter(is_featured=True)[:4],
+        'ticket_tiers': TicketTier.objects.filter(is_active=True)[:3],
+        'featured_products': Product.objects.filter(is_active=True, is_featured=True)[:4],
         'pillars': CulturalPillar.objects.all()[:4],
         'stages': FestivalStage.objects.all()[:4],
         'schedule_days': ScheduleHighlight.objects.all()[:3],
@@ -164,7 +168,11 @@ def plan_visit(request):
     return render_page(
         request,
         'festival/visit.html',
-        {'stages': FestivalStage.objects.all(), 'faqs': FAQItem.objects.all()},
+        {
+            'stages': FestivalStage.objects.all(),
+            'faqs': FAQItem.objects.all(),
+            'visit_cards': VisitGuideCard.objects.all(),
+        },
         'visit',
     )
 
@@ -281,7 +289,7 @@ def tickets(request):
         reserved_until__isnull=False,
         reserved_until__lte=timezone.now(),
     ).update(payment_status='cancelled')
-    tiers = TicketTier.objects.all()
+    tiers = TicketTier.objects.filter(is_active=True)
     selected_slug = request.GET.get('tier', '')
     error_message = ''
 
@@ -430,6 +438,103 @@ def policy_detail(request, slug: str):
     """Render an editable policy page (Privacy, Terms, Ticket Policy, Shipping, Accessibility)."""
     policy = get_object_or_404(PolicyPage, slug=slug)
     return render_page(request, 'festival/policy_detail.html', {'policy': policy}, '')
+
+
+def sponsorship(request):
+    """Dedicated Sponsorship page with packages and sponsor enquiry form."""
+    tiers = SponsorshipTier.objects.all()
+    submitted = False
+    error_message = ''
+    if request.method == 'POST':
+        if is_honeypot_triggered(request):
+            return redirect('festival:sponsorship')
+        if is_rate_limited(request, 'sponsorship', limit=10, window_seconds=60):
+            error_message = 'Too many submissions. Please wait a minute and try again.'
+        else:
+            full_name = request.POST.get('full_name', '').strip()
+            email = request.POST.get('email', '').strip()
+            phone = request.POST.get('phone', '').strip()
+            organization = request.POST.get('organization', '').strip()
+            tier_name = request.POST.get('tier_name', '').strip()
+            message = request.POST.get('message', '').strip()
+            if not all([full_name, email, organization, message]):
+                error_message = 'Please provide your name, organization, email, and sponsorship message.'
+            else:
+                inquiry = InvolvementInquiry.objects.create(
+                    role='sponsor',
+                    full_name=full_name,
+                    email=email,
+                    phone=phone,
+                    organization=organization,
+                    message=f"[Tier: {tier_name or 'General'}]\n{message}",
+                )
+                route_involvement_inquiry_email(inquiry)
+                submitted = True
+    return render_page(
+        request,
+        'festival/sponsorship.html',
+        {'tiers': tiers, 'submitted': submitted, 'error_message': error_message},
+        'get_involved',
+    )
+
+
+def associations(request):
+    """African Community Association registration page."""
+    submitted_name = ''
+    error_message = ''
+    if request.method == 'POST':
+        if is_honeypot_triggered(request):
+            return redirect('festival:associations')
+        if is_rate_limited(request, 'associations', limit=10, window_seconds=60):
+            error_message = 'Too many submissions. Please wait a minute and try again.'
+        else:
+            association_name = request.POST.get('association_name', '').strip()
+            heritage_country = request.POST.get('heritage_country', '').strip()
+            contact_name = request.POST.get('contact_name', '').strip()
+            email = request.POST.get('email', '').strip()
+            phone = request.POST.get('phone', '').strip()
+            city_province = request.POST.get('city_province', '').strip() or 'Regina, SK'
+            participation_type = request.POST.get('participation_type', 'cultural_showcase')
+            notes = request.POST.get('notes', '').strip()
+            try:
+                member_count = max(1, int(request.POST.get('member_count', '25')))
+            except ValueError:
+                member_count = 25
+
+            if not all([association_name, heritage_country, contact_name, email, phone]):
+                error_message = 'Please complete all required association and contact fields.'
+            else:
+                assoc = AssociationRegistration.objects.create(
+                    association_name=association_name,
+                    heritage_country=heritage_country,
+                    contact_name=contact_name,
+                    email=email,
+                    phone=phone,
+                    city_province=city_province,
+                    member_count=member_count,
+                    participation_type=participation_type,
+                    notes=notes,
+                )
+                send_association_registration_email(assoc)
+                submitted_name = assoc.association_name
+
+    approved_associations = AssociationRegistration.objects.filter(is_approved=True)
+    return render_page(
+        request,
+        'festival/associations.html',
+        {
+            'participation_choices': AssociationRegistration.PARTICIPATION_CHOICES,
+            'approved_associations': approved_associations,
+            'submitted_name': submitted_name,
+            'error_message': error_message,
+        },
+        'get_involved',
+    )
+
+
+def company_profile(request):
+    """Corporate Company Profile page for GhanaFest Saskatchewan Event Productions Inc."""
+    return render_page(request, 'festival/company_profile.html', {}, 'about')
 
 
 def visa_invitation(request):
@@ -587,7 +692,7 @@ def ticket_cancel(request, order_code: str):
 def shop(request):
     """Festival merchandise storefront."""
     selected_category = request.GET.get('category', 'all')
-    products = Product.objects.all()
+    products = Product.objects.filter(is_active=True)
     if selected_category != 'all':
         products = products.filter(category=selected_category)
 
@@ -811,6 +916,9 @@ def sitemap_xml(request):
         ('festival:about', '0.8', 'monthly'),
         ('festival:visit', '0.8', 'monthly'),
         ('festival:visa_invitation', '0.8', 'monthly'),
+        ('festival:sponsorship', '0.8', 'monthly'),
+        ('festival:associations', '0.8', 'monthly'),
+        ('festival:company_profile', '0.7', 'monthly'),
         ('festival:get_involved', '0.8', 'monthly'),
         ('festival:gallery', '0.7', 'monthly'),
         ('festival:contact', '0.7', 'monthly'),

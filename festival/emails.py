@@ -146,3 +146,33 @@ def send_visa_approved_email(visa_req) -> None:
     pdf_bytes = generate_visa_invitation_pdf(visa_req)
     msg.attach(f'GhanaFest_Invitation_{visa_req.request_code}.pdf', pdf_bytes, 'application/pdf')
     msg.send(fail_silently=True)
+
+
+def send_association_registration_email(assoc) -> None:
+    """Confirm African community association registration and notify organizer."""
+    site = SiteSettings.load()
+    send_mail(
+        subject=f"GhanaFest 2027 Association Registration Received — {assoc.association_name}",
+        message=(
+            f"Hello {assoc.contact_name},\n\n"
+            f"Thank you for registering {assoc.association_name} ({assoc.heritage_country}) for GhanaFest Saskatchewan 2027 (August 20–22, 2027).\n"
+            f"Participation Track: {assoc.get_participation_type_display()}\n\n"
+            f"Our community outreach coordinator will follow up with you shortly.\n"
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[assoc.email],
+        fail_silently=True,
+    )
+    send_mail(
+        subject=f"[Association Registration] {assoc.association_name} ({assoc.heritage_country})",
+        message=(
+            f"Association: {assoc.association_name}\n"
+            f"Country/Heritage: {assoc.heritage_country}\n"
+            f"Contact: {assoc.contact_name} <{assoc.email}> ({assoc.phone})\n"
+            f"Location: {assoc.city_province} | Members: {assoc.member_count}\n"
+            f"Track: {assoc.get_participation_type_display()}\n\n{assoc.notes}\n"
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[site.contact_email],
+        fail_silently=True,
+    )
